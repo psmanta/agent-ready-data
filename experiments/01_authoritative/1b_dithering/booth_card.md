@@ -27,6 +27,7 @@ To check a draft mechanically: `python3 check_wording.py my_draft.txt`.
 - "Canary the decision, not the action." / "LLMs think, tools act."
 - "The API cost is a rounding error; the real cost is a few days of an engineer's time."
 - "One link, not a chain."
+- "Models improve; your data doesn't improve with them. Our numbers are a snapshot of one model; the method is what you keep." [D106]
 - "I'd rather give you a real piece of the equation than a fake ROI slide."
 - "We name the exact model because anyone replicating the study needs it. The variation is documented across language models generally."
 - "Open-source code, commercial model APIs I pay for myself, synthetic data; no company code, customer data or IP."

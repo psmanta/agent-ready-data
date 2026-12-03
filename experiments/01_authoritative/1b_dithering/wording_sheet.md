@@ -216,6 +216,16 @@ documented across language-model inference generally (He et al., Thinking Machin
 
 ---
 
+### "Models improve every quarter" (D106)
+
+Three layers age at different speeds. **The numbers age fast:** they belong to one model at one time. **The method ages slowly:** the block
+design, the clean re-run control, the stable stratum, the error ladder and the published logs can be rerun on next quarter's model in days,
+and because the design measures noise rather than assuming determinism, it works on models that cannot be run at temperature 0. **The
+questions do not age:** does the decision depend on data we know is wrong, will the agent say so, and which fields matter. *Booth line:*
+"They do, and your data doesn't improve with them. A better model reading a wrong spend figure still reads a wrong spend figure. Whether
+better models notice more often is a fair question, and the same method answers it in a few days on any model you pick. Our numbers are a
+snapshot of one model; the method is what you keep." Never claim the findings hold for other models until a replication shows it.
+
 ## 4. What can be quoted today, and what cannot
 
 **Quotable now, scoped as a small check:** in a 30-customer check, 3 of 30 customers' decisions changed between sessions with nothing changed

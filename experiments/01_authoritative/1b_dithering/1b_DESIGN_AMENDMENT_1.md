@@ -1590,13 +1590,15 @@ This amendment is pre-registered only through its commit. Before the 5,000-call 
 - `test_business_decision_agent.py`
 - `1b_DESIGN_AMENDMENT_1.md`
 
-**Analysis stage** (evaluators written after data collection begins: H5's evaluator, validator and test are built and tested; H6-H8 are not yet; each is frozen after it is committed and before any result is examined):
+**Analysis stage** (evaluators written after data collection begins: H5's evaluator, validator and test, and the H6-H8 evaluators with their shared validator and planted-data test, are built and tested; each is frozen after it is committed and before any result is examined):
 - `evaluate_h5.py`
 - `validate_h5_schema.py`
 - `test_evaluate_h5.py`
 - `evaluate_h6.py`
 - `evaluate_h7.py`
 - `evaluate_h8.py`
+- `validate_h678_schema.py`
+- `test_evaluate_h678.py`
 
 **The commitment that makes two stages valid.** No result from any dithered condition is examined until `freeze_manifest.py write --stage analysis` has been run, apart from the pipeline's own validity checks and the one pre-registered conditional rule that reads dithered results (H8b's selection, which reads H8a's drift rates). The H1 replication rule reads only the clean baseline.
 
