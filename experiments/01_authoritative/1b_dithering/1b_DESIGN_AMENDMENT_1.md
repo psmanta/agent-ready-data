@@ -1551,6 +1551,8 @@ This amendment is pre-registered only through its commit. Before the 5,000-call 
 - `generate_dithered_data.py`
 - `generate_h1_replication_conditions.py`
 - `check_and_generate_h8b.py`
+- `evaluate_h8.py` (H8b's trigger is H8a's own rule, D110, so it is frozen with the collection)
+- `test_check_and_generate_h8b.py`
 - `collection_common.py`
 - `plan_collection.py`
 - `run_collection.py`
@@ -1596,7 +1598,6 @@ This amendment is pre-registered only through its commit. Before the 5,000-call 
 - `test_evaluate_h5.py`
 - `evaluate_h6.py`
 - `evaluate_h7.py`
-- `evaluate_h8.py`
 - `validate_h678_schema.py`
 - `test_evaluate_h678.py`
 

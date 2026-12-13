@@ -58,8 +58,8 @@ def load_all_conditions(experiments_output_dir: Path, ground_truth: Dict[str, An
     cdir = experiments_output_dir / "conditions"
     loaded = {}
     for d in sorted(p for p in cdir.iterdir() if p.is_dir()):
-        if (d / "control.json").exists() or d.name.startswith("h0_"):
-            continue
+        if (d / "control.json").exists() or d.name.startswith("h0_") or d.name.startswith("h8b_") or d.name.endswith("_repeat"):
+            continue                      # the control, and D110's follow-up window (collected outside the randomized blocks)
         loaded[d.name] = load_condition(d, ground_truth)
     print(f"  Loaded {len(loaded)} dithered conditions")
     return loaded

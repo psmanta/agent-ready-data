@@ -22,7 +22,7 @@ import json
 import random
 import sys
 from pathlib import Path
-from typing import Any, Dict, List
+from typing import Any, Dict, List, Optional
 
 sys.path.insert(0, str(Path(__file__).resolve().parent))
 from collection_common import (PLAN_VERSION, block_name, input_hash, read_jsonl, sha256_file)  # noqa: E402
@@ -67,22 +67,34 @@ def build_plan(baseline: List[Dict[str, Any]], conditions: Dict[str, List[Dict[s
     return tasks
 
 
-def write_plan(experiments_output: Path, out_dir: Path, blocks: int, baseline_runs: int, seed: int) -> Dict[str, Any]:
+def write_plan(experiments_output: Path, out_dir: Path, blocks: int, baseline_runs: int, seed: int,
+               only_conditions: Optional[List[str]] = None) -> Dict[str, Any]:
+    """The main plan (baseline plus every condition), or, with only_conditions, a FOLLOW-UP plan: those conditions only,
+    no baseline, in ONE block, so they share one window (D110: H8b, a fresh clean re-run control and a repeat of
+    H8a pair 2 are compared within the same window)."""
     eo = Path(experiments_output)
     plan_path = out_dir / "plan.json"
     if plan_path.exists():
         raise SystemExit(f"❌ {plan_path} already exists. A plan is written once and never edited; to start over, delete "
                          f"{out_dir} yourself (only if no decisions were collected from it).")
     base_path = eo / "baseline" / "agent_input" / "baseline_customers.jsonl"
-    if not base_path.exists():
-        raise SystemExit(f"❌ not found: {base_path}. Run generate_dithered_data.py first.")
-    baseline = read_jsonl(base_path)
-    cond_dirs = sorted(p for p in (eo / "conditions").iterdir() if (p / "agent_input.jsonl").exists()) \
-        if (eo / "conditions").exists() else []
-    if not baseline or not cond_dirs:
-        raise SystemExit("❌ need a baseline and at least one condition with an agent_input.jsonl.")
+    followup = only_conditions is not None
+    if followup:
+        blocks, baseline_runs, baseline = 1, 1, []
+        missing = [c for c in only_conditions if not (eo / "conditions" / c / "agent_input.jsonl").exists()]
+        if missing or not only_conditions:
+            raise SystemExit(f"❌ follow-up plan: condition(s) without an agent_input.jsonl: {missing or 'none given'}")
+        cond_dirs = sorted(eo / "conditions" / c for c in only_conditions)
+    else:
+        if not base_path.exists():
+            raise SystemExit(f"❌ not found: {base_path}. Run generate_dithered_data.py first.")
+        baseline = read_jsonl(base_path)
+        cond_dirs = sorted(p for p in (eo / "conditions").iterdir() if (p / "agent_input.jsonl").exists()) \
+            if (eo / "conditions").exists() else []
+        if not baseline or not cond_dirs:
+            raise SystemExit("❌ need a baseline and at least one condition with an agent_input.jsonl.")
     conditions = {p.name: read_jsonl(p / "agent_input.jsonl") for p in cond_dirs}
-    for what, recs in [("baseline", baseline)] + list(conditions.items()):
+    for what, recs in ([] if followup else [("baseline", baseline)]) + list(conditions.items()):
         if not recs or any("record_id" not in r for r in recs):
             raise SystemExit(f"❌ {what}: empty, or a record has no record_id.")
 
@@ -114,12 +126,14 @@ def write_plan(experiments_output: Path, out_dir: Path, blocks: int, baseline_ru
         sizes.append(len(group))
     (out_dir / "tasks.jsonl").write_text("".join(l + "\n" for l in task_lines))
 
-    strata = [{"name": "baseline", "tasks": len(baseline) * baseline_runs, "records": len(baseline),
+    strata = [] if followup else [{"name": "baseline", "tasks": len(baseline) * baseline_runs, "records": len(baseline),
                "source": "baseline/agent_input/baseline_customers.jsonl", "source_sha256": sha256_file(base_path)}]
     for p in cond_dirs:
         strata.append({"name": f"cond:{p.name}", "tasks": len(conditions[p.name]), "records": len(conditions[p.name]),
                        "source": f"conditions/{p.name}/agent_input.jsonl", "source_sha256": sha256_file(p / "agent_input.jsonl")})
-    plan = {"plan_version": PLAN_VERSION, "design": "randomized complete block; baseline runs one stride apart",
+    plan = {"plan_version": PLAN_VERSION,
+            "design": ("follow-up: the listed conditions in one block (one window), no baseline" if followup
+                       else "randomized complete block; baseline runs one stride apart"),
             "seed": seed, "blocks": blocks, "baseline_runs": baseline_runs, "stride": blocks // baseline_runs,
             "n_tasks": len(tasks), "block_sizes": sizes, "block_input_sha256": block_hashes,
             "tasks_sha256": sha256_file(out_dir / "tasks.jsonl"), "strata": strata}
@@ -136,10 +150,14 @@ def main() -> int:
     ap.add_argument("--seed", type=int, default=20261015)
     ap.add_argument("--cost_per_call", type=float, default=0.00256, help="for the estimate only")
     ap.add_argument("--calls_per_minute", type=float, default=20.0, help="for the estimate only (one sequential worker)")
+    ap.add_argument("--only_conditions", type=str, default=None,
+                    help="comma-separated: write a FOLLOW-UP plan for just these conditions, in one block, with no baseline "
+                         "(D110; check_and_generate_h8b.py prints the exact command)")
     a = ap.parse_args()
-    out_dir = a.out_dir or (a.experiments_output / "collection")
+    only = [c for c in a.only_conditions.split(",") if c] if a.only_conditions else None
+    out_dir = a.out_dir or (a.experiments_output / ("collection_followup" if only else "collection"))
     try:
-        plan = write_plan(a.experiments_output, out_dir, a.blocks, a.baseline_runs, a.seed)
+        plan = write_plan(a.experiments_output, out_dir, a.blocks, a.baseline_runs, a.seed, only)
     except ValueError as e:
         print(f"❌ {e}")
         return 2

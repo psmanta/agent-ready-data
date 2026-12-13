@@ -47,6 +47,7 @@ What is good: H4's design is thorough; the amendment is internally coherent; the
 | R3-16 | Pin the request stack (API version header, exact library versions, refusal on mismatch) | D75 | **approved** | Collection Design; Limits; freeze list |
 | R3-17 | Run guards: $150 budget pause, 2% failed-call ceiling, 6-hour era check | RT8 (G1, G4) | **approved** | Collection Design; Analysis Plan |
 | R3-18 | Publish the confirmatory decision logs and run fingerprints, hashed in the freeze manifest | RT11 (D95) | **approved** | Pre-Registration Freeze; Data Availability |
+| R3-19 | H8b: trigger = H8a pair 2 fires; field choice by stable net drift; a one-block follow-up window with a fresh control and a repeat of pair 2 | D110 (with D108, D109) | **approved** | H8b; H7; H8a; Collection Design; freeze list |
 
 ---
 
@@ -301,6 +302,11 @@ The evaluator's own docstring already says four.
 **Why:** "reproducible" should mean that anyone can rerun the analysis and get the same numbers; today the experiment outputs are excluded from the repository, so nobody can. The customers are synthetic, so there is no privacy barrier.
 **What:** with the results, publish every confirmatory decision file (the collected rows, including the agent's reasoning text), the run fingerprints and window files, the plan, and the generation manifest; each file's SHA-256 is listed in the freeze manifest, so a reader can confirm the published logs are the ones analysed. Human-audit rater data stays private (rater identities and per-rater labels); the audit's aggregate results are reported.
 **Where:** Pre-Registration Freeze (one sentence: what is published and when), and a short Data Availability section.
+
+### R3-19. H8b's trigger and follow-up window, and two locked readings (approved, D108, D109, D110, 7 December)
+**Why:** building the H6 to H8 evaluators found three things. (1) H7's ratio is undefined when the curve does not rise from 1 to 3 fields. (2) R3-12 states H8a's rule without a stratum or the control. (3) `check_and_generate_h8b.py` still used the amendment's original trigger (all customers, raw drift, more than 20% relative excess), which can generate H8b for a synergy H8a does not find; it also read an older file layout and the old baseline majority, so it would have failed on the batch pipeline; and H8b, generated after the main run, would have been collected alone in a later window, mixing a window effect into its comparison.
+**What:** **D108:** if H7's curve does not rise from 1 to 3 fields and no fall is significant, the shape is "flat start" (descriptive), never "saturating". **D109:** H8a is computed among stable customers on drift net of the clean re-run control (a and b floored at 0 inside the inclusion-exclusion prediction); the raw version and the other strata are reported alongside. **D110:** H8b is generated only if H8a's pair 2 fires under that rule (the script calls the evaluator itself); its two fields are the highest stable net drift within Purchase Behavior and within Risk Factors; and it is collected in ONE follow-up block together with a fresh clean re-run control (`h0_clean_rerun_h8b`) and a repeat of pair 2 (`h8a_pair2_purchase_risk_repeat`), so it is compared within its own window, and the original-minus-repeat gap of pair 2 is reported as that window's drift. `plan_collection.py --only_conditions` writes the one-block follow-up plan. H6 excludes the follow-up conditions. Because the trigger is H8a's rule, `evaluate_h8.py` moves to the collection-stage freeze list, with `test_check_and_generate_h8b.py` (12 check groups).
+**Where:** H8b's "decision rule" (replace steps 2 to 4 and the 20% threshold), H7 (the flat-start reading), H8a (stratum and control), Collection Design (the follow-up block), and the freeze list (already updated in the amendment).
 
 ---
 

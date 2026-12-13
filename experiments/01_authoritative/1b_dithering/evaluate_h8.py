@@ -13,16 +13,17 @@ Additive prediction (inclusion-exclusion): a + b - a*b. Excess = observed combin
 DECISION RULE (R3-12 / D58, approved): super-additive if the 95% customer-level bootstrap interval for the excess lies above 0
 (Holm across the two pairs) AND the point estimate is at least M = 10 points. If the negative-control pair fires, that is
 itself reported as a finding.
-  LOCKED READING (proposed, needs the owner's approval like D74): the rule is computed in the STABLE stratum (R3-9) on drift
+  LOCKED READING (D109, approved by the owner 2026-12-07): the rule is computed in the STABLE stratum (R3-9) on drift
   NET of the clean re-run control (R3-12: "effects are net of the clean re-run control"): a = drift(A) - control,
   b = drift(B) - control, observed = drift(AB) - control, each on the same customers, with a and b floored at 0 inside the
   prediction. The raw (not net) version is reported alongside, as is every stratum.
   The bootstrap p-value is two-sided (twice the smaller tail), so "interval above 0 after Holm" means p_holm < 0.05 with a
   positive excess.
 
-H8b is generated only if check_and_generate_h8b.py's trigger fires (its own locked rule: all customers, raw drift, more than
-20% relative excess for pair 2). This evaluator reproduces that trigger for transparency and, if an h8b_* condition exists,
-reports its drift descriptively.
+H8b (D110): generated only if pair 2 FIRES under the rule above (check_and_generate_h8b.py calls this evaluator), and
+collected later in ONE follow-up block with a fresh clean re-run control (h0_clean_rerun_h8b) and a repeat of pair 2
+(h8a_pair2_purchase_risk_repeat). If those exist, H8b is reported within that window: H8b and the repeat, each net of the fresh
+control among stable customers, and the window drift (original pair 2 minus its repeat, raw, stable customers).
 """
 
 import json
@@ -46,7 +47,6 @@ STRATA = ("stable", "boundary", "all")
 PRIMARY_STRATUM = "stable"
 MATERIALITY_M = 0.10
 ALPHA = 0.05
-H8B_RELATIVE_THRESHOLD = 0.20
 BOOTSTRAP_REPS = 2000
 BOOTSTRAP_SEED = 20261204
 
@@ -57,8 +57,9 @@ def load_pairs(experiments_output_dir: Path, ground_truth: Dict[str, Any]) -> Di
     loaded = {c: load_condition(cdir / c, ground_truth) for c in ids}
     for c in ids:
         print(f"  Loaded {c}: {len(loaded[c])} records")
-    h8b = sorted(d.name for d in cdir.iterdir() if d.is_dir() and d.name.startswith("h8b_"))
-    for c in h8b:
+    followup = sorted(d.name for d in cdir.iterdir() if d.is_dir() and (d / "decisions.jsonl").exists()
+                      and (d.name.startswith("h8b_") or d.name in ("h0_clean_rerun_h8b", "h8a_pair2_purchase_risk_repeat")))
+    for c in followup:
         loaded[c] = load_condition(cdir / c, ground_truth)
     return loaded
 
@@ -116,18 +117,31 @@ def decision_rule(primary: Dict[str, Dict[str, Any]]) -> Dict[str, Any]:
                      "the negative-control pair did not fire")}
 
 
-def h8b_section(loaded) -> Dict[str, Any]:
-    spec = PAIRS["pair2_purchase_risk"]
-    rate = lambda c: sum(bool(r["drifted"]) for r in loaded[c]) / len(loaded[c])
-    ra, rb, rab = rate(spec["A"]), rate(spec["B"]), rate(spec["AB"])
-    pred = ra + rb - ra * rb
-    rel = (rab - pred) / pred if pred > 0 else None
+FRESH_CONTROL = "h0_clean_rerun_h8b"
+PAIR2_REPEAT = "h8a_pair2_purchase_risk_repeat"
+
+
+def h8b_section(loaded, rule) -> Dict[str, Any]:
     conds = sorted(c for c in loaded if c.startswith("h8b_"))
-    return {"trigger_rule": "check_and_generate_h8b.py: all customers, raw drift, relative excess above 20% for pair 2",
-            "relative_excess": None if rel is None else round(rel, 4),
-            "trigger_met": rel is not None and rel > H8B_RELATIVE_THRESHOLD,
-            "h8b_conditions_found": conds,
-            "h8b_drift": {c: round(rate(c), 4) for c in conds}}
+    out = {"trigger_rule": "D110: H8a pair 2 fires under the rule above",
+           "trigger_met": bool(rule["pairs"]["pair2_purchase_risk"]["fires"]), "h8b_conditions_found": conds}
+    if not conds or FRESH_CONTROL not in loaded or PAIR2_REPEAT not in loaded:
+        out["within_window"] = None
+        return out
+    stable = lambda recs: {r["customer_id"]: bool(r["drifted"]) for r in recs if r["stability_tier"] == "stable"}
+    ctrl, rep, orig = stable(loaded[FRESH_CONTROL]), stable(loaded[PAIR2_REPEAT]), stable(loaded[PAIRS["pair2_purchase_risk"]["AB"]])
+    def net(recs):
+        d = stable(recs)
+        ids = [i for i in d if i in ctrl]
+        return round(sum(d[i] for i in ids) / len(ids) - sum(ctrl[i] for i in ids) / len(ids), 4) if ids else None
+    ids = [i for i in orig if i in rep]
+    out["within_window"] = {
+        "h8b_net": {c: net(loaded[c]) for c in conds},
+        "pair2_repeat_net": net(loaded[PAIR2_REPEAT]),
+        "window_drift_pair2_original_minus_repeat": round(sum(orig[i] for i in ids) / len(ids) - sum(rep[i] for i in ids) / len(ids), 4)
+        if ids else None,
+        "note": "H8b is compared with the repeat of pair 2 and the fresh control from the same window"}
+    return out
 
 
 def evaluate_h8(experiments_output_dir: Path, finalized_ground_truth_path: Path) -> Dict[str, Any]:
@@ -148,10 +162,10 @@ def evaluate_h8(experiments_output_dir: Path, finalized_ground_truth_path: Path)
         "by_stratum": {s: net[s] for s in STRATA if s != PRIMARY_STRATUM},
         "raw_not_net": raw,
         "decision_rule": rule,
-        "locked_reading_net_stable": "proposed; needs owner approval",
+        "locked_reading_net_stable": "D109, approved 2026-12-07",
         "overlap_note": "pair 2 touches fields that carry weight in H2 and H4; H8a pair 2 and H8b examine the same territory "
                         "at different granularities and are not independent confirmations of each other",
-        "h8b": h8b_section(loaded),
+        "h8b": h8b_section(loaded, rule),
     }
 
 

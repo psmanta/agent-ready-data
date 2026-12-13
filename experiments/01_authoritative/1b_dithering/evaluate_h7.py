@@ -16,8 +16,8 @@ DECISION RULE (R3-12 / D58, approved; the owner's rule with three definitions ma
   * Saturating: the increase from 6 fields to all is under 0.25 of the increase from 1 to 3.
   * Growing: otherwise.
   Order of checks: below floor, then erratic, then saturating or growing.
-  LOCKED READING (proposed, needs the owner's approval like D74): if the increase from 1 to 3 is zero or negative and no fall
-  is significant, the ratio is undefined and the shape is "flat start" (descriptive), never "saturating".
+  LOCKED READING (D108, approved by the owner 2026-12-07): if the increase from 1 to 3 is zero or negative and no fall is
+  significant, the ratio is undefined and the shape is "flat start" (descriptive), never "saturating".
 
 CAVEAT (goes in the text): the ladder adds the most important fields first, so a flattening may mean "the remaining fields
 matter little", not "the agent saturates"; H1's single-field rates can help separate the two (exploratory).
@@ -114,7 +114,7 @@ def evaluate_h7(experiments_output_dir: Path, finalized_ground_truth_path: Path)
         "by_stratum": {s: per[s] for s in STRATA if s != PRIMARY_STRATUM},
         "decision_rule": {"M": MATERIALITY_M, "saturation_ratio": SATURATION_RATIO, "alpha_fall": ALPHA_FALL,
                           "shape": primary["shape"],
-                          "locked_reading_flat_start": "proposed; needs owner approval",
+                          "locked_reading_flat_start": "D108, approved 2026-12-07",
                           "caveat": "the ladder adds the most important fields first, so a flattening may mean the remaining "
                                     "fields matter little, not that the agent saturates"},
     }

@@ -42,6 +42,8 @@ ARTIFACTS: Dict[str, List[str]] = {
         # data generation
         SHARED + "base_customer_generator.py", SHARED + "dither_engine.py", SHARED + "validate_dama_dimensions.py",
         "generate_dithered_data.py", "generate_h1_replication_conditions.py", "check_and_generate_h8b.py",
+        # H8b's trigger (D110) is H8a's own rule, so evaluate_h8.py is frozen with the collection, not after it
+        "evaluate_h8.py", "test_check_and_generate_h8b.py",
         # the window-aware collection (plan, run, collect) and its regression test
         "collection_common.py", "plan_collection.py", "run_collection.py", "collect_results.py", "test_collection.py",
         # batch mode (Message Batches API): one batch per block, and its regression test
@@ -64,7 +66,7 @@ ARTIFACTS: Dict[str, List[str]] = {
     ],
     "analysis": [
         "evaluate_h5.py", "validate_h5_schema.py", "test_evaluate_h5.py",
-        "evaluate_h6.py", "evaluate_h7.py", "evaluate_h8.py", "validate_h678_schema.py", "test_evaluate_h678.py",
+        "evaluate_h6.py", "evaluate_h7.py", "validate_h678_schema.py", "test_evaluate_h678.py",
     ],
 }
 

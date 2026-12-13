@@ -137,7 +137,7 @@ ok("if the negative-control pair fires, it is flagged and reported as a finding 
 assert r8["raw_not_net"]["stable"]["pair2_purchase_risk"]["n_customers"] == 400 and set(r8["by_stratum"]) == {"boundary", "all"}
 ok("the raw (not net) version and the boundary and all strata are reported alongside")
 assert r8["h8b"]["trigger_met"] and nc["h8b"]["trigger_met"] is False
-ok("H8b's own trigger (all customers, raw drift, more than 20% relative excess) is reproduced for transparency")
+ok("H8b's trigger (D110) is H8a pair 2's own verdict: met when pair 2 fires, not otherwise")
 
 print("V   the validators")
 for res, fn in ((r, V.validate_h6_results_schema), (r2, V.validate_h6_results_schema), (r3, V.validate_h6_results_schema),

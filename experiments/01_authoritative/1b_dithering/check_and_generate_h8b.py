@@ -1,67 +1,56 @@
 #!/usr/bin/env python3
 """
 Check and Generate H8b — Experiment 1b: Dithering
-====================================================
+==================================================
 The Agentic Data Contract · Pillar 1: Authoritative
 
-Implements H8b's locked decision rule from 1b_DESIGN_AMENDMENT_1.md.
-Run this AFTER the agent has processed h8a_pair2_purchase_risk,
-h1_category_purchase_behavior, and h1_category_risk_factors — it reads
-their DECISIONS (not just dithered data), computes whether H8a's Pair 2
-shows a super-additive interaction effect, and only if that threshold is
-met does it empirically select the top-drifting fields and generate
-H8b's single condition.
+H8b's locked decision rule, as revised by D110 (owner, 2026-12-07; Revision 3, R3-19). Run AFTER the main collection has been
+collected (collect_results.py), so that h8a_pair2_purchase_risk, its two "alone" conditions and the clean re-run control have
+decisions. This script makes no API calls.
 
-This script does NOT run the agent. If it generates H8b's data, that
-data must then be run through business_decision_agent.py separately,
-same as any other condition — see the printed instructions at the end.
+1. TRIGGER. H8b is generated only if H8a's pair 2 FIRES under the H8a decision rule (R3-12, read per D109): stable customers,
+   drift net of the clean re-run control, excess over the inclusion-exclusion prediction at least M = 10 points with its 95%
+   interval above 0 after Holm across the two pairs. The trigger is computed by evaluate_h8.py itself, so the follow-up can
+   never contradict its parent result. (The amendment's original trigger, all customers, raw drift, more than 20% relative
+   excess, is retired; it could generate H8b for a synergy H8a does not find.)
+2. FIELD CHOICE (mechanical, unchanged in spirit): within Purchase Behavior and within Risk Factors, the field whose single-field
+   condition has the highest drift NET of the control among STABLE customers.
+3. THE FOLLOW-UP WINDOW. H8b is generated after the main run, so it cannot sit in the randomized blocks. To keep the window
+   effect out of its comparison, three conditions are generated together and collected in ONE block (one window):
+     h8b_<field_a>_<field_b>               the H8b condition
+     h0_clean_rerun_h8b                     a fresh clean re-run control (same records as h0_clean_rerun_1)
+     h8a_pair2_purchase_risk_repeat         a repeat of H8a pair 2 (same records)
+   H8b is compared with the repeat and the fresh control from the same window; the gap between the original and the repeated
+   pair 2 is reported as that window's drift. The script prints the follow-up plan and run commands.
 
-The decision rule (from the amendment, locked before any data existed):
-  1. Compute drift rate for h1_category_purchase_behavior (rate_A)
-  2. Compute drift rate for h1_category_risk_factors (rate_B)
-  3. Compute drift rate for h8a_pair2_purchase_risk (rate_combined)
-  4. additive_prediction = rate_A + rate_B - (rate_A * rate_B)
-  5. relative_excess = (rate_combined - additive_prediction) / additive_prediction
-  6. If relative_excess > 0.20 (20% relative excess): generate H8b,
-     selecting the two fields with the highest individual drift rate
-     from Purchase Behavior and Risk Factors respectively (using H1's
-     individual-field conditions and H2's field data where available).
-  7. If not: report the null finding directly. No H8b condition needed.
+If the trigger does not fire, nothing is generated: "no category-level interaction, so no field-level tracing was needed" is a
+complete result. Either way the decision is written to <experiments_output>/h8b_decision.json.
 
-Ground truth customers are loaded directly from the already-saved
-canonical_customers.json (produced by generate_dithered_data.py's Step 1)
-rather than regenerated from n/seed — this guarantees H8b, if generated,
-dithers the exact same 1,000 customers as every other condition, with
-zero risk of an n/seed mismatch from re-running the generator separately.
-
-Usage:
-    python check_and_generate_h8b.py \
-        --decisions_dir experiments_output/agent_results/decisions \
-        --baseline_reference experiments_output/baseline/baseline_reference.json \
-        --out experiments_output \
-        --threshold 0.20
+Usage (from 1b_dithering/):
+    python3 check_and_generate_h8b.py --experiments_output experiments_output \\
+        --finalized_ground_truth experiments_output/finalized_ground_truth.json
 """
 
 import argparse
+import contextlib
 import hashlib
+import io
 import json
+import shutil
 import sys
 from pathlib import Path
 from typing import Any, Dict, List, Tuple
 
-# Resolve shared directory
 current_file = Path(__file__).resolve()
-project_root = current_file.parent.parent.parent.parent
-shared_dir = project_root / "shared"
-sys.path.insert(0, str(shared_dir / "data_generation"))
+sys.path.insert(0, str(current_file.parent))
+sys.path.insert(0, str(current_file.parent.parent.parent.parent / "shared" / "data_generation"))
 
-from dither_engine import DitherEngine, build_h8b_condition
+from dither_engine import DitherEngine, build_h8b_condition   # noqa: E402
+from evaluate_core import load_condition                      # noqa: E402
+import evaluate_h8                                            # noqa: E402
+from evaluate_h2 import load_control                          # noqa: E402
 
-# Fields whose individual drift rate is checked when selecting H8b's
-# empirical field pair, per category. These are the fields with existing
-# individual-condition data (from H1's individual conditions and H2's
-# magnitude ladder) — not every field in the category has individual
-# data, only these do.
+# Fields with a single-field condition, per category (the candidates for H8b's mechanical field choice).
 PURCHASE_BEHAVIOR_INDIVIDUAL_FIELDS = {
     "last_purchase_days_ago":  "h1_individual_last_purchase_days_ago",
     "lifetime_value_estimate": "h1_individual_lifetime_value_estimate",
@@ -71,274 +60,135 @@ RISK_FACTORS_INDIVIDUAL_FIELDS = {
     "churn_risk_score": "h2_churn_risk_score_mag15pct",
 }
 
-ADDITIVE_EXCESS_THRESHOLD = 0.20  # 20% relative excess, per the amendment
-
-
-# ============================================================================
-# HELPERS — small, duplicated deliberately rather than imported from
-# generate_dithered_data.py, which is written to run as __main__ and not
-# designed as an importable module. Kept minimal and self-contained.
-# ============================================================================
+FRESH_CONTROL = "h0_clean_rerun_h8b"
+PAIR2_REPEAT = "h8a_pair2_purchase_risk_repeat"
+FOLLOWUP_PLAN_DIR = "collection_followup"
 
 INTERNAL_ONLY_FIELDS = {"customer_id"}
 
 
 def strip_internal_fields(customer: Dict[str, Any]) -> Dict[str, Any]:
-    return {k: v for k, v in customer.items()
-            if k not in INTERNAL_ONLY_FIELDS and not k.startswith("_dither")}
+    return {k: v for k, v in customer.items() if k not in INTERNAL_ONLY_FIELDS and not k.startswith("_dither")}
 
 
 def assign_record_ids(customers: List[Dict[str, Any]], prefix: str = "H8B") -> List[Dict[str, Any]]:
-    result = []
+    out = []
     for c in customers:
         c = dict(c)
-        h = hashlib.md5(c["customer_id"].encode()).hexdigest()[:12].upper()
-        c["record_id"] = f"{prefix}_{h}"
-        result.append(c)
-    return result
+        c["record_id"] = f"{prefix}_{hashlib.md5(c['customer_id'].encode()).hexdigest()[:12].upper()}"
+        out.append(c)
+    return out
 
 
 def verify_uniqueness(records: List[Dict[str, Any]], context: str, id_field: str = "record_id") -> None:
     ids = [r.get(id_field) for r in records]
     if len(ids) != len(set(ids)):
-        raise ValueError(f"Duplicate {id_field} detected in {context} — investigate before proceeding.")
+        raise ValueError(f"Duplicate {id_field} detected in {context}: investigate before proceeding.")
 
 
-def load_decisions(decisions_path: Path) -> Dict[str, Dict[str, Any]]:
-    """Load a condition's decisions, keyed by record_id."""
-    if not decisions_path.exists():
-        raise FileNotFoundError(
-            f"Decisions file not found: {decisions_path}. "
-            f"H8a's conditions must be run through the agent before this "
-            f"script can check the decision rule."
-        )
-    decisions = {}
-    with open(decisions_path) as f:
-        for line in f:
-            if not line.strip():
-                continue
-            d = json.loads(line)
-            decisions[d["record_id"]] = d
-    return decisions
+def trigger(experiments_output: Path, gt_path: Path) -> Dict[str, Any]:
+    """H8a's own evaluation, reused: H8b runs only if pair 2 fires."""
+    with contextlib.redirect_stdout(io.StringIO()):
+        res = evaluate_h8.evaluate_h8(experiments_output, gt_path)
+    p2 = res["pairs"]["pair2_purchase_risk"]
+    v = res["decision_rule"]["pairs"]["pair2_purchase_risk"]
+    return {"rule": "H8a pair 2 fires (R3-12, D109): stable, net of the control, excess >= M with its 95% interval above 0 after Holm",
+            "fires": bool(v["fires"]), "excess": p2.get("excess"), "ci95": p2.get("ci95"), "p_holm": p2.get("p_holm"),
+            "additive_prediction": p2.get("additive_prediction"), "observed_combined": p2.get("observed_combined"),
+            "n_customers": p2.get("n_customers")}
 
 
-def compute_drift_rate(
-    condition_decisions: Dict[str, Dict[str, Any]],
-    baseline_reference: Dict[str, Any],
-    dither_reference_path: Path,
-) -> float:
-    """
-    Compute binary drift rate for a condition: the fraction of customers
-    whose decision differs from their baseline majority decision.
-    """
-    with open(dither_reference_path) as f:
-        dither_ref = json.load(f)
-
-    record_to_customer = {r["record_id"]: r["customer_id"] for r in dither_ref}
-    baseline_customers = baseline_reference["customers"]
-
-    total = 0
-    drifted = 0
-    for record_id, decision in condition_decisions.items():
-        customer_id = record_to_customer.get(record_id)
-        if customer_id is None or customer_id not in baseline_customers:
-            continue
-        total += 1
-        baseline_decision = baseline_customers[customer_id]["majority_decision"]
-        if decision["business_decision"] != baseline_decision:
-            drifted += 1
-
-    if total == 0:
-        raise ValueError("No matching customers found — check dither_reference alignment")
-
-    return drifted / total
+def stable_net_drift(records, control) -> float:
+    ctrl = {r["customer_id"]: bool(r["drifted"]) for r in control if r["stability_tier"] == "stable"}
+    pairs = [(bool(r["drifted"]), ctrl[r["customer_id"]]) for r in records if r["customer_id"] in ctrl]
+    if not pairs:
+        raise ValueError("no stable customers in common with the control")
+    return sum(d for d, _ in pairs) / len(pairs) - sum(c for _, c in pairs) / len(pairs)
 
 
-def select_top_field(
-    candidate_fields: Dict[str, str],
-    decisions_dir: Path,
-    baseline_reference: Dict[str, Any],
-    output_dir: Path,
-) -> Tuple[str, float]:
-    """
-    Given {field_name: condition_id_with_individual_data}, compute each
-    field's individual drift rate and return the highest-drifting field.
-    """
+def select_top_field(candidates: Dict[str, str], experiments_output: Path, ground_truth, control) -> Tuple[str, Dict[str, float]]:
     rates = {}
-    for field_name, condition_id in candidate_fields.items():
-        decisions_path = decisions_dir / f"{condition_id}.decisions.jsonl"
-        dither_ref_path = output_dir / "conditions" / condition_id / "dither_reference.json"
-        if not decisions_path.exists():
-            print(f"    WARNING: no decisions found for {condition_id} — skipping {field_name}")
-            continue
-        rate = compute_drift_rate(
-            load_decisions(decisions_path), baseline_reference, dither_ref_path)
-        rates[field_name] = rate
-        print(f"    {field_name:<30} (via {condition_id}): drift rate = {rate:.4f}")
-
-    if not rates:
-        raise ValueError("No individual field drift rates could be computed")
-
-    top_field = max(rates, key=rates.get)
-    return top_field, rates[top_field]
+    for field, cid in candidates.items():
+        cdir = experiments_output / "conditions" / cid
+        if not (cdir / "decisions.jsonl").exists():
+            raise FileNotFoundError(f"{cid} has no decisions.jsonl: collect the main run before checking H8b")
+        rates[field] = round(stable_net_drift(load_condition(cdir, ground_truth), control), 6)
+    top = max(sorted(rates), key=lambda f: rates[f])        # ties: alphabetical, so the choice is deterministic
+    return top, rates
 
 
-def generate_h8b_data(
-    field_a: str,
-    field_b: str,
-    output_dir: Path,
-    seed: int,
-) -> None:
-    """
-    Generate H8b's agent input and dither reference files using the
-    empirically-selected field pair. Ground truth customers are loaded
-    directly from the already-saved canonical_customers.json.
-    """
-    gt_path = output_dir / "ground_truth" / "canonical_customers.json"
-    print(f"\nLoading ground truth from {gt_path}...")
-    with open(gt_path) as f:
-        customers = json.load(f)
-    print(f"  Loaded {len(customers)} customers")
+def _write_condition(cond_dir: Path, records: List[Dict[str, Any]]) -> None:
+    cond_dir.mkdir(parents=True, exist_ok=False)
+    (cond_dir / "agent_input.jsonl").write_text("".join(json.dumps(strip_internal_fields(r), default=str) + "\n" for r in records))
+    (cond_dir / "dither_reference.json").write_text(json.dumps(records, indent=2, default=str))
 
+
+def generate_h8b_data(field_a: str, field_b: str, experiments_output: Path, seed: int) -> str:
+    customers = json.load(open(experiments_output / "ground_truth" / "canonical_customers.json"))
     config = build_h8b_condition(field_a=field_a, field_b=field_b, seed=seed)
-    print(f"\nGenerating condition: {config.condition_id}")
-
-    engine = DitherEngine(config)
-    dithered = engine.apply(customers)
-
-    with_record_ids = assign_record_ids(dithered, prefix="H8B")
-    verify_uniqueness(with_record_ids, context=f"{config.condition_id} agent input")
-
-    cond_dir = output_dir / "conditions" / config.condition_id
-    cond_dir.mkdir(parents=True, exist_ok=True)
-
-    agent_facing = [strip_internal_fields(c) for c in with_record_ids]
-    agent_input_path = cond_dir / "agent_input.jsonl"
-    with open(agent_input_path, "w") as f:
-        for record in agent_facing:
-            f.write(json.dumps(record, default=str) + "\n")
-
-    reference_path = cond_dir / "dither_reference.json"
-    with open(reference_path, "w") as f:
-        json.dump(with_record_ids, f, indent=2, default=str)
-
-    n_dithered = sum(1 for c in dithered if c.get("_dither_applied"))
-    print(f"  Saved: {agent_input_path} ({len(agent_facing)} records)")
-    print(f"  Saved: {reference_path} ({n_dithered} dithered)")
-    print(f"\n  NEXT STEP: run business_decision_agent.py against")
-    print(f"  {agent_input_path}")
-    print(f"  to produce decisions for {config.condition_id} before it")
-    print(f"  can be included in the final evaluation.")
+    recs = assign_record_ids(DitherEngine(config).apply(customers), prefix="H8B")
+    verify_uniqueness(recs, f"{config.condition_id} agent input")
+    _write_condition(experiments_output / "conditions" / config.condition_id, recs)
+    return config.condition_id
 
 
-# ============================================================================
-# MAIN
-# ============================================================================
+def copy_condition(experiments_output: Path, source: str, target: str, prefix: str) -> None:
+    """A repeat of an existing condition: the same records (same inputs) under new record ids."""
+    src = experiments_output / "conditions" / source
+    recs = json.load(open(src / "dither_reference.json"))
+    recs = [{**r, "record_id": f"{prefix}_{r['record_id']}"} for r in recs]
+    verify_uniqueness(recs, f"{target} agent input")
+    _write_condition(experiments_output / "conditions" / target, recs)
+    if (src / "control.json").exists():
+        shutil.copy(src / "control.json", experiments_output / "conditions" / target / "control.json")
 
-def main():
-    parser = argparse.ArgumentParser(description=__doc__,
-        formatter_class=argparse.RawDescriptionHelpFormatter)
-    parser.add_argument("--decisions_dir", type=str, required=True,
-        help="Directory containing all conditions' *.decisions.jsonl files")
-    parser.add_argument("--baseline_reference", type=str, required=True,
-        help="Path to baseline_reference.json")
-    parser.add_argument("--out", type=str, default="experiments_output",
-        help="Output directory (same as used by generate_dithered_data.py)")
-    parser.add_argument("--threshold", type=float, default=ADDITIVE_EXCESS_THRESHOLD,
-        help=f"Relative excess threshold for triggering H8b (default: {ADDITIVE_EXCESS_THRESHOLD})")
-    parser.add_argument("--seed", type=int, default=999,
-        help="Seed for H8b's dither generation, if triggered")
 
-    args = parser.parse_args()
-    decisions_dir = Path(args.decisions_dir)
-    output_dir = Path(args.out)
+def main(argv=None) -> int:
+    ap = argparse.ArgumentParser(description=__doc__, formatter_class=argparse.RawDescriptionHelpFormatter)
+    ap.add_argument("--experiments_output", type=Path, default=Path("experiments_output"))
+    ap.add_argument("--finalized_ground_truth", type=Path, default=Path("experiments_output/finalized_ground_truth.json"))
+    ap.add_argument("--seed", type=int, default=999, help="seed for H8b's dithering (unchanged from the original script)")
+    a = ap.parse_args(argv)
+    eo, gt_path = a.experiments_output, a.finalized_ground_truth
+    out_path = eo / "h8b_decision.json"
+    if out_path.exists():
+        print(f"❌ {out_path} already exists: the H8b decision is made once. Delete it yourself only if nothing was generated.")
+        return 2
 
-    print(f"\n{'='*60}")
-    print("H8b Decision Rule — Additive Baseline Check")
-    print(f"{'='*60}\n")
-
-    with open(args.baseline_reference) as f:
-        baseline_reference = json.load(f)
-
-    print("Computing drift rates for H8a's Pair 2 components...")
-
-    rate_a = compute_drift_rate(
-        load_decisions(decisions_dir / "h1_category_purchase_behavior.decisions.jsonl"),
-        baseline_reference,
-        output_dir / "conditions" / "h1_category_purchase_behavior" / "dither_reference.json")
-    print(f"  h1_category_purchase_behavior (rate_A):  {rate_a:.4f}")
-
-    rate_b = compute_drift_rate(
-        load_decisions(decisions_dir / "h1_category_risk_factors.decisions.jsonl"),
-        baseline_reference,
-        output_dir / "conditions" / "h1_category_risk_factors" / "dither_reference.json")
-    print(f"  h1_category_risk_factors (rate_B):       {rate_b:.4f}")
-
-    rate_combined = compute_drift_rate(
-        load_decisions(decisions_dir / "h8a_pair2_purchase_risk.decisions.jsonl"),
-        baseline_reference,
-        output_dir / "conditions" / "h8a_pair2_purchase_risk" / "dither_reference.json")
-    print(f"  h8a_pair2_purchase_risk (rate_combined): {rate_combined:.4f}")
-
-    additive_prediction = rate_a + rate_b - (rate_a * rate_b)
-    relative_excess = (rate_combined - additive_prediction) / additive_prediction if additive_prediction > 0 else 0.0
-
-    print(f"\n  Additive prediction (rate_A + rate_B - rate_A*rate_B): {additive_prediction:.4f}")
-    print(f"  Observed combined rate:                                 {rate_combined:.4f}")
-    print(f"  Relative excess:                                        {relative_excess:+.1%}")
-    print(f"  Threshold:                                               {args.threshold:.1%}")
-
-    result = {
-        "rate_purchase_behavior": rate_a,
-        "rate_risk_factors":      rate_b,
-        "rate_combined":          rate_combined,
-        "additive_prediction":    additive_prediction,
-        "relative_excess":        relative_excess,
-        "threshold":              args.threshold,
-        "h8b_triggered":          relative_excess > args.threshold,
-    }
-
-    if relative_excess <= args.threshold:
-        print(f"\n{'='*60}")
-        print("RESULT: No meaningful excess detected.")
-        print("H8b is NOT generated. This finding is complete and reportable")
-        print("on its own: no category-level interaction detected between")
-        print("Purchase Behavior and Risk Factors, therefore no field-level")
-        print("tracing was necessary.")
-        print(f"{'='*60}\n")
-
-        result_path = output_dir / "h8b_decision_result.json"
-        with open(result_path, "w") as f:
-            json.dump(result, f, indent=2)
-        print(f"Decision result saved: {result_path}")
+    t = trigger(eo, gt_path)
+    result: Dict[str, Any] = {"decision_version": "D110", "trigger": t}
+    if not t["fires"]:
+        result["h8b_generated"] = False
+        result["finding"] = ("no category-level interaction between Purchase Behavior and Risk Factors under the H8a rule, "
+                             "so no field-level tracing was needed (a complete result)")
+        out_path.write_text(json.dumps(result, indent=2, default=str))
+        print("H8a pair 2 did not fire: H8b is not generated. Decision saved to", out_path)
         return 0
 
-    print(f"\n{'='*60}")
-    print("RESULT: Meaningful excess detected — generating H8b.")
-    print(f"{'='*60}\n")
-
-    print("Selecting empirically top-drifting field from Purchase Behavior...")
-    field_a, rate_field_a = select_top_field(
-        PURCHASE_BEHAVIOR_INDIVIDUAL_FIELDS, decisions_dir, baseline_reference, output_dir)
-    print(f"  -> Selected: {field_a} (drift rate {rate_field_a:.4f})\n")
-
-    print("Selecting empirically top-drifting field from Risk Factors...")
-    field_b, rate_field_b = select_top_field(
-        RISK_FACTORS_INDIVIDUAL_FIELDS, decisions_dir, baseline_reference, output_dir)
-    print(f"  -> Selected: {field_b} (drift rate {rate_field_b:.4f})\n")
-
-    result["h8b_field_a"] = field_a
-    result["h8b_field_b"] = field_b
-
-    generate_h8b_data(field_a, field_b, output_dir, seed=args.seed)
-
-    result_path = output_dir / "h8b_decision_result.json"
-    with open(result_path, "w") as f:
-        json.dump(result, f, indent=2)
-    print(f"\nDecision result saved: {result_path}")
-
+    ground_truth = json.load(open(gt_path))
+    with contextlib.redirect_stdout(io.StringIO()):
+        control = load_control(eo, ground_truth)
+    field_a, rates_a = select_top_field(PURCHASE_BEHAVIOR_INDIVIDUAL_FIELDS, eo, ground_truth, control)
+    field_b, rates_b = select_top_field(RISK_FACTORS_INDIVIDUAL_FIELDS, eo, ground_truth, control)
+    h8b = generate_h8b_data(field_a, field_b, eo, a.seed)
+    copy_condition(eo, evaluate_h8.CONTROL_CONDITION, FRESH_CONTROL, "CTLH8B")
+    copy_condition(eo, "h8a_pair2_purchase_risk", PAIR2_REPEAT, "P2REP")
+    followup = [h8b, FRESH_CONTROL, PAIR2_REPEAT]
+    result.update({"h8b_generated": True, "selection": {"purchase_behavior": {"chosen": field_a, "stable_net_drift": rates_a},
+                                                        "risk_factors": {"chosen": field_b, "stable_net_drift": rates_b}},
+                   "followup_conditions": followup,
+                   "next_steps": [
+                       f"python3 plan_collection.py --experiments_output {eo} --only_conditions {','.join(followup)} "
+                       f"--out_dir {eo / FOLLOWUP_PLAN_DIR}",
+                       f"python3 run_collection.py --plan_dir {eo / FOLLOWUP_PLAN_DIR} --yes",
+                       f"python3 collect_results.py --plan_dir {eo / FOLLOWUP_PLAN_DIR} --experiments_output {eo}"]})
+    out_path.write_text(json.dumps(result, indent=2, default=str))
+    print(f"H8a pair 2 fired: generated {h8b} with {field_a} + {field_b}, plus {FRESH_CONTROL} and {PAIR2_REPEAT}.")
+    print("Collect all three in ONE follow-up block (one window):")
+    for s in result["next_steps"]:
+        print("   ", s)
     return 0
 
 
 if __name__ == "__main__":
-    exit(main())
+    sys.exit(main())
