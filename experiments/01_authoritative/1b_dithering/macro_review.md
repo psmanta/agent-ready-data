@@ -1014,6 +1014,8 @@ The owner raised the strategist's unfired objection himself: self-funded researc
 
 The owner's one-hour limit sets the size: more than an hour brings complaints and, worse, rushed answers. **About 15 invited** (the 7 session-1 raters, whom the owner expects about 5 of to finish, plus about 10 from outside his team at an expected 50%), **a target of 10 finishers, 80 items each** (5 of them gold), so **about 250 texts at three labels**: about 145 drawn by the judge's label and about 105 zero-hit texts for the keyword miss rate. At session 1's 40 seconds per item this stays under an hour. Texts fill in a fixed priority order (three labels each before the next opens), so with 8 finishers there are about 200 complete texts, never 250 half-labelled ones; more finishers only add texts. Agreement is also reported for returning versus new raters. Written into R3-6 (now approved as revised) and the v1.1 codebook. The completion rates (90% confident, 70% likely, 40% least confident, 50% outside the team) are the owner's and the assistant's planning guesses, not data.
 
+**Codebook v1.1 frozen (owner, 2026-12-12).** The human-audit instrument for session 2 (private until the debrief, like v1.0) was frozen after the owner's read-through; sha256 `0f2d8130e4b2c902...` (full hash in the private audit log). Next: the session-2 builder.
+
 ## Parked for later passes
 
 - Pass 2: the story in plain language, and the claims table (if we see X we claim Y; if not, we claim nothing).
