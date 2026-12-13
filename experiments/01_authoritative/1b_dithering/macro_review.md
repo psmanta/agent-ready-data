@@ -1010,6 +1010,10 @@ The owner raised the strategist's unfired objection himself: self-funded researc
 - **H8b's trigger: D110 (DECIDED by the owner, 2026-12-07; R3-19).** Trigger = H8a pair 2 fires under D109; fields by stable net drift; one follow-up block with a fresh clean control and a repeat of pair 2; the script rewritten on the current pipeline with `test_check_and_generate_h8b.py`; `evaluate_h8.py` moved to the collection-stage freeze. *Original question, kept for the record:* `check_and_generate_h8b.py` (collection stage) still uses the amendment's original trigger: all customers, raw drift, more than 20% relative excess. It differs from H8a's revised rule (stable, net, M). Options: keep it as written (it only decides whether one extra condition is generated; the evaluator reports it for transparency), or align it with H8a's rule before the collection freeze.
 **Still to build for the analysis stage:** the operating-characteristics simulation script promised in D59.
 
+### D111: session-2 sizing (DECIDED by the owner, 2026-12-12)
+
+The owner's one-hour limit sets the size: more than an hour brings complaints and, worse, rushed answers. **About 15 invited** (the 7 session-1 raters, whom the owner expects about 5 of to finish, plus about 10 from outside his team at an expected 50%), **a target of 10 finishers, 80 items each** (5 of them gold), so **about 250 texts at three labels**: about 145 drawn by the judge's label and about 105 zero-hit texts for the keyword miss rate. At session 1's 40 seconds per item this stays under an hour. Texts fill in a fixed priority order (three labels each before the next opens), so with 8 finishers there are about 200 complete texts, never 250 half-labelled ones; more finishers only add texts. Agreement is also reported for returning versus new raters. Written into R3-6 (now approved as revised) and the v1.1 codebook. The completion rates (90% confident, 70% likely, 40% least confident, 50% outside the team) are the owner's and the assistant's planning guesses, not data.
+
 ## Parked for later passes
 
 - Pass 2: the story in plain language, and the claims table (if we see X we claim Y; if not, we claim nothing).
