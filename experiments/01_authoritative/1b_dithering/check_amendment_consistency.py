@@ -219,6 +219,22 @@ def run_checks(text: str, skip_files: bool, base_dir: Path = HERE) -> List[Tuple
           all(x in text for x in ("## Collection Design: Windows", "## Limits of this Study", "## Pre-Registration Freeze"))
           and text.index("## Collection Design: Windows") < text.index("## Limits of this Study") < text.index("## Pre-Registration Freeze"))
 
+    # ---- Revision 3, batch 3: R3-10 to R3-14 ---------------------------------------------------------
+    import evaluate_h6 as e6, evaluate_h7 as e7, evaluate_h8 as e8
+    heads = ["**19. H1:", "**20. H3:", "**21. H6:", "**22. H7:", "**23. H8a:"]
+    check("revision 3: decision-rule entries 19 to 23 are in the statistical methodology", all(h in sm for h in heads))
+    check("revision 3: the H6, H7 and H8a rules' constants in the text equal the evaluators'",
+          e6.MIN_ELIGIBLE == 8 and "at least 8 are needed" in sm and e6.SHARE_REQUIRED == 0.75 and "at least 75% of eligible conditions" in sm
+          and e7.SATURATION_RATIO == 0.25 and "under 0.25 of the increase from 1 to 3" in sm and e7.ALPHA_FALL == 0.05
+          and e8.MATERIALITY_M == 0.10 and e6.MIN_TIER_SIZE == 30 and "a tier under 30 customers" in sm)
+    check("revision 3: the operating-characteristics appendix exists and promises the global-null rate",
+          "## Appendix: Operating Characteristics of the Decision Rules" in text and "study-wide false-headline rate under a global null" in text)
+    check("revision 3: the status line is versioned and a dated Revision History exists",
+          "**Status.** Pre-registration amendment, versioned." in text and "## Revision History" in text and "| 29 Jul | 5faa454 |" in text)
+    check("revision 3: the protocol history states the confirmatory seed 20261016 and check_pilot_disjoint.py",
+          "**Protocol history.**" in fz and "**20261016**" in fz and "`check_pilot_disjoint.py`" in fz)
+    check("revision 3: H3 says the test is applied four times", "Applied four times (each of the\nthree real pairs, and the triplet" in text)
+
     # ---- stale phrases -------------------------------------------------------------------------
     present = [p for p in STALE_PHRASES if p in text]
     check("no known stale statement remains", not present, f"found: {present}")
@@ -261,6 +277,11 @@ def selftest(text: str) -> int:
         ("the audit gate lowered", lambda s: s.replace("**Gate: at least 0.60, never lowered.**", "**Gate: at least 0.50.**", 1)),
         ("an audit quota changed", lambda s: s.replace("about 30 `explicit_concern`, 35 `narrative_reframing`", "about 30 `explicit_concern`, 45 `narrative_reframing`", 1)),
         ("the limits section removed", lambda s: s.replace("## Limits of this Study", "## Notes", 1)),
+        ("H6's eligibility count changed", lambda s: s.replace("at least 8 are needed", "at least 6 are needed", 1)),
+        ("H7's saturation ratio changed", lambda s: s.replace("under 0.25 of the increase from 1 to 3", "under 0.33 of the increase from 1 to 3", 1)),
+        ("the revision history removed", lambda s: s.replace("## Revision History", "## History", 1)),
+        ("the confirmatory seed changed in the protocol history", lambda s: s.replace("**20261016**", "**20261015**", 1)),
+        ("H3's 'three times' reintroduced", lambda s: s.replace("Applied four times (each of the\nthree real pairs, and the triplet", "Applied three times (each real\npair or the triplet", 1)),
         ("a stale statement reintroduced", lambda s: s.replace("### Revision 2", "- Total condition count increased from 21 to 46–47\n\n### Revision 2", 1)),
     ]
     caught = 0

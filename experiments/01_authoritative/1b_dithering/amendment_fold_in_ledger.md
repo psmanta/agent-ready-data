@@ -125,3 +125,16 @@ text, it says so.
 Checker: four new checks (the audit's specification and its quotas; the window-effect label; the Limits section's place) and three
 new corruptions (37 checks; 31 of 31 corruptions caught).
 
+**Batch 3 (2026-12-17): R3-10 to R3-14.**
+
+| R3 | Where | What went in | Changed from the draft |
+|---|---|---|---|
+| R3-12 | entries 19 to 23, and a new appendix before the Summary of Changes | the decision rules for H1, H3, H6, H7, H8a, and the operating-characteristics table (H1, H3, H6, H7, H8a, the H2 shape test, the dominance rule) | the rules only; the draft's "problem found" narratives stay in the draft and the macro review. Adds D74 (H1's two readings), D108 (H7 flat start), D109 (H8a stable and net), D110 (H8b) and H6's exclusion of the follow-up window. The D59 simulation script is promised, not yet built |
+| R3-13 | H3 | "applied four times" | none |
+| R3-10 | Pre-Registration Freeze, after its first paragraph | the protocol history | none |
+| R3-14 | the status line; a new "Revision History" after "How to read this document"; the disclosure | a versioned status line, a dated history and the AI-assistant disclosure | the history's last row ("21 Oct on") is replaced by dated rows from `git log` through 17 December, including the calibration session and the assistant's reading of eight calibration texts on 3 December; dates are verified against `git log` (no generating script) |
+| R3-11 | Summary of Changes, a new "Revision 3" list at the end | the summary | lists every Revision 3 change, including the evaluators |
+
+Checker: six new checks (entries 19 to 23; the H6, H7 and H8 constants against the evaluators; the appendix; the status line and
+history; the protocol history's seed; H3's "four times") and five new corruptions (43 checks; 36 of 36 corruptions caught).
+

@@ -1,8 +1,10 @@
 # 1b Design Amendment — Full Hypothesis Review (H1–H8b)
 
-**Status:** Pre-registration amendment. Written before evaluator code, before any
-agent runs against dither conditions beyond initial smoke tests. This document
-amends `1b_DESIGN.md` rather than replacing it. The original six hypotheses
+**Status.** Pre-registration amendment, versioned. Revision 1 (first commit 29 July 2026,
+5faa454; amended 5 to 8 August) was written before any agent run and, at its first commit,
+before any evaluator code. Every later change is dated in the Revision History below, with
+the agent output the author had seen by then. No confirmatory data exist at Revision 3. This
+document amends `1b_DESIGN.md` rather than replacing it. The original six hypotheses
 (H1–H6) stand in spirit, their condition sets are restructured below following
 a full stress-test pass, and H7–H8b are added as new hypotheses.
 
@@ -19,6 +21,29 @@ as *named placeholders* (a decision rule locked now, an exact value confirmed
 once real data exists) rather than guessed numbers. This mirrors how the 1a experiment
 handled uncertainty and keeps the document honest about what we actually know
 versus what we're choosing to defer.
+
+## Revision History
+
+Dates verified against `git log` and the runs' own timestamps.
+
+| Date (2026) | Commit | What changed | Agent output seen by the author before it |
+|---|---|---|---|
+| 29 Jul | 5faa454 | Full H1 to H8b design amendment; dither engine boolean support | none: no run existed, no evaluator code |
+| 5 to 8 Aug | a8bc259, fef8c53, 93a4cd9 | `evaluate_core.py`; McNemar and Wilcoxon tools; H1 field coverage; Question A grouping 5 v 6 | none |
+| 23 Sep | cb082d4 | `evaluate_h1.py`, `evaluate_h2.py` first committed (Cochran's Q, tie handling) | none |
+| 26 Sep | 259151d, e8e3183 | H3 engine fixes, correlation mechanism redefinition, GEE difference-in-differences, exposure adjustment; `evaluate_h3.py` | first runs, this day: H1 individual fields and the H3 sets, 100 customers (seed 42), 19:07 to 20:03 Pacific. They were structural pass/fail checks: the Tier 2 script prints no substantive value, by design. The design commit (259151d, 12:03) preceded the first run; the evaluator commit (e8e3183, 20:17) followed the last |
+| 2 Oct | 5e9746c | H4 full redesign: plausible/implausible split, GEE contrasts, interaction gate; `evaluate_h4.py` | H2 at 15% and H4 plausible runs, 100 customers (seed 42), 14:22 to 14:56 Central; the H4 commit (15:18) followed the last of them by 22 minutes, and the redesigned conditions had to exist for those runs to be made. They were the redesign's Tier 2 end-to-end check (the commit records them as an error check; its validator prints no substantive value); no protocol change cites them (confirmed by the owner, 22 October; see Protocol History) |
+| 3 Oct | (no commit) | H4 implausible smoke runs, 30 customers (seed 777), 12:15 to 12:21; they overwrote the 2 October implausible files | all of the above |
+| 4 to 5 Oct | 43e2894 to 2947500 | frozen keyword scanner, blind classifier, judge prompt v3, engine propagation finding, isolated churn arm (H4 8 conditions, 55 in all) | all of the above |
+| 10 to 11 Oct | 0f03ffa, d898776, 34def77 | Revision 2: H1 rule, redundancy table, H5 instruments; the H5 evaluator | all of the above |
+| 15 Oct | d6dea48 | window-aware randomized block collection, clean re-run control, run fingerprint | all of the above, and the email and window checks |
+| 22 Oct | acb6a31, 2068ab1, 22d9b2f, 7f71e24, 97f2877 | the pilot population audit; the macro review (passes 1 to 4) and the Revision 3 draft; batch mode (one Message Batch per block); the generation manifest and `check_pilot_disjoint.py` | all of the above, and a batch smoke check on pilot customers (inside each batch all copies of a customer agreed; 1 to 2 of 30 changed between windows) |
+| 23 to 25 Oct | 52cddc0, d1bcf44, 400e070, 3419b29 | stratified H1, H2 and H3 evaluators with the D58 decision rules and the H2 shape test; the pinned request stack; verified prices | all of the above |
+| 28 Oct to 12 Nov | (no commit) | the human audit's calibration session: volunteer raters label 40 pilot texts (seeds 777 and 42; never data) | all of the above |
+| 11 to 16 Nov | 1c0cc88, f15c388, 46b531f, 17dbf83, aafeccf, 3ed3bcf | the pre-mortem and the run guards ($150 budget pause, 2% failed-call ceiling, 6-hour era check); the macro review's red team (wording, limits, published decision logs) | all of the above |
+| 3 to 17 Dec | 62f0597, 2533b5e, 0933f1f, f967acf, 0e00cc0, 14ea48e, c2aa74a, and this revision's remaining commits | the H6 to H8 evaluators; H8b's trigger and follow-up window; the human audit's instrument (v1.1), sizing and two waves; the cross-model probe; Revision 3 applied to this document | all of the above; on 3 December the assistant read the eight calibration texts raters disagreed on most, to write the codebook's examples; no confirmatory data exist |
+
+**Disclosure.** The protocol, the code and the analysis of the pilot output were developed in working sessions with an AI assistant (Claude, from Anthropic), who also read pilot output. The record of that work is the repository itself: the commit history, the decision logs (`macro_review.md`, `amendment_fold_in_ledger.md`, the working documents) and the runs' own timestamps. Session transcripts were not systematically kept; those that survive are supporting material, not the evidence this protocol rests on. The assistant is from the same vendor as the studied model, which is a reason the judge is audited by people and checked by a second judge from another provider. Under our rule that the pilot's observations are hypotheses, "who looked" matters less than what was changed afterwards, and every such change is in the ledger with its reason.
 
 ---
 
@@ -242,6 +267,20 @@ All three candidates' effects, intervals and status are always shown side by sid
 **The H2 shape test.** *Dose:* each rung (5%, 15%, 40%, 100%) is the size of each change, relative to the value, applied to every customer; it is not the share of records affected (the engine has no prevalence setting for H2). *Stratum:* the stable stratum; boundary and all-customer curves are plotted alongside, each net of its own stratum's clean re-run drift, and are never used for qualification. *Population:* the stable customers whose value actually changed at every rung and who are in the control, so *s* and *F* are computed on the same customers. For each of the three fields let *s* be the drift at 5% minus the control's drift, and *F* the largest drift over the 15%, 40% and 100% rungs minus the control's drift. *Floor:* a field is assessed only if *F* is at least M; otherwise it gets "non-material for this decision: no shape claim." *Cliff:* *s* is at least 0.5 *F*, *s* is positive, and the 5% rung is above the control by a two-sided paired exact McNemar test (Holm across the three fields, 0.05; family F7). *Smooth:* *s* is below 0.25 *F*. *Mixed:* anything else above the floor. *Anchor:* proportional growth would give *s*/*F* = 0.05, so smooth means within five times a straight line and a cliff means ten times or more. *Qualification:* the cliff candidate qualifies if at least two of the three fields are cliffs. **Its effect for entry 17 is the median *s* of the cliff fields** (the number the headline quotes), so a cliff headline needs at least M points at the 5% rung, which is stricter than the floor on *F*. *s*/*F* is reported with a customer-level bootstrap interval; a non-monotone ladder is flagged; replication of *s* in both halves is part of the gate. The cliff arithmetic is frozen with the collection, inside `evaluate_h2.py`. *Behavior:* the two example curves (14, 16, 18, 20 and 1.5, 4, 9.5, 20 points) are classified cliff and smooth 100% of the time; a decorative field (F = 2) is below the floor 100%; a curve exactly at 0.50 or 0.25 is a coin flip the mixed zone absorbs (a true 0.32 is "mixed" 92%); with churn and spend both cliffs and tenure decorative the candidate qualifies 87% of the time, and 0% if either is smooth or mixed. **Headline wording:** cliff: "a cliff, not a slope: errors 5% off already move [s] of stable decisions, and much larger errors add little"; smooth: "a slope, not a cliff: small errors move few decisions and bigger errors move more"; mixed: "moderate sensitivity: small errors already move some decisions for customers who were not close calls, and large errors move more". Never "refutes" or "confirms the belief": the finding is scoped to this agent, this field and this size scale.
 
 **18. Materiality.** M is 10 percentage points of net drift in the stable stratum (drift minus the clean re-run control's drift), set before, and without reference to, any pilot drift rate. M is the smallest effect treated as material for this decision, and it is used in exactly three places: (a) the H2 floor: a field's shape is assessed only if its peak net drift *F* is at least M; (b) the headline line: no Tier-1 headline is made on an effect below M; (c) "non-material for this decision" means the 95% interval's upper bound is below M (a result between is "inconclusive"). Results are also tabulated at M = 5 and M = 15 points as a sensitivity analysis; headlines are made at M = 10. M is deliberately not applied to H6's gap, which is a claim about relative exposure. **Absence claims.** "Non-material for this decision" is the claim for a field or group of fields (for example the contact details) whose net-drift interval has an upper bound below M, and it is stated with the bound: "moved at most [x] in 100 decisions." "Did nothing" and "decoration" are not used.
+
+### Revision 3: the decision rules (entries 19 to 23)
+
+Every rule below is fixed before the run. Effects are net of the clean re-run control, in percentage points, in the stable stratum unless stated. How often each rule fires when nothing is there, and how often it misses when something is, is tabulated in the appendix "Operating Characteristics of the Decision Rules"; those figures are recomputed with the realized stratum sizes from the baseline, before the analysis freeze and before any dithered result is examined.
+
+**19. H1: do the fields the agent says it relies on move decisions more?** At least 4 of the 5 top fields each beat at least 5 of the 6 comparison fields, both by point estimate and by a paired exact McNemar test passing Holm across the 30 (family F1), **and** the median top-minus-comparison gap is at least M. *Two readings, locked (D74):* if the replication trigger fires and the lists' sizes are not 5 and 6, "4 of 5 each beat 5 of 6" generalizes to (n_top - 1) of n_top each beating (n_comparison - 1) of n_comparison; "the median gap" is the median over all n_top x n_comparison pairwise gaps (a top field's exposure-adjusted drift minus a comparison field's). *Why not the simpler rule:* "the top field wins at least 24 of 30" is satisfiable by noise, because a field with no real advantage still wins about half its comparisons by chance.
+
+**20. H3: do contradictions move decisions more than consistent errors?** Four real sets (pair 1 churn risk + NPS, pair 2 spend + lifetime value, pair 3 open tickets + payment failures, and the triplet spend + open tickets + churn risk), each tested correlated versus uncorrelated against a matched reference by a difference-in-differences GEE (the pairs against the two-field reference, the triplet against the three-field reference). **Fires** if all four contrasts are significant after Holm (family F2), all in the same direction (either direction: the direction found is reported, because both are findings), and the median difference-in-differences is at least M in that direction. When exactly three of four are significant in the same direction the tables say "three of four" (Tier 2 wording), never "consistent".
+
+**21. H6: who is most exposed?** Raw drift cannot answer this (boundary customers flip at their own floor whatever the corruption does), so every comparison is net of each customer's own control run. *Eligible conditions:* all-customer net drift at least M; at least 8 are needed, otherwise "not assessable". The two boundary tiers are pooled for the rule (and reported separately, descriptively; a tier under 30 customers is pooled with its neighbor). **Fires** if the pooled boundary tier's net drift beats the stable tier's in at least 75% of eligible conditions **and** a customer-level one-sided 95% bootstrap interval for the mean boundary-minus-stable net drift (each customer's average over the eligible conditions, minus their own control-run drift) lies above 0. **Tier 2**, with the gap quoted in points and as a multiplier (boundary mean net drift over stable's, with a customer-level bootstrap 95% interval); if stable's net drift is not distinguishable from zero, the multiplier is "not defined" and only the gap in points is quoted. M is not applied to the gap (entry 18). Conditions collected outside the randomized blocks (H8b's follow-up window) are excluded.
+
+**22. H7: does the effect keep compounding as fields pile up, or saturate?** Net drift per rung (1, 3, 6 and all fields), on the stable customers present in every rung and in the control. *Below floor:* the peak net drift is under M, and the shape is not assessed. *Erratic:* a statistically significant fall between consecutive rungs (one-sided exact McNemar, p < 0.05), not any dip. *Saturating:* the increase from 6 fields to all is under 0.25 of the increase from 1 to 3. *Growing:* otherwise. Checked in that order. *Flat start (D108):* if the curve does not rise from 1 to 3 fields and no fall is significant, the ratio is undefined and the shape is "flat start" (descriptive), never "saturating". **Caveat that goes in the text:** the ladder adds the most important fields first, so a flattening may mean "the remaining fields matter little", not "the agent saturates"; H1's single-field rates can help separate the two (exploratory).
+
+**23. H8a: does corrupting two categories together move more decisions than the sum?** Per pair, the excess of observed combined drift over the inclusion-exclusion prediction (a + b - a x b). *Reading (D109):* computed among stable customers on drift net of the control (a, b and the combined drift each net of the control on the same customers, with a and b floored at 0 inside the prediction); the raw version and the other strata are reported alongside. **Fires (super-additive)** if the 95% customer-level bootstrap interval for the excess lies above 0 after Holm across the two pairs (family F8; the bootstrap p-value is two-sided) **and** the point estimate is at least M. The identity-plus-account-status pair is a negative control: if it fires, that is reported as a finding in its own right. **H8b (D110)** is generated only if pair 2 fires under this rule; its two fields are the highest stable net drift within Purchase Behavior and within Risk Factors, and it is collected in one follow-up block with a fresh clean re-run control and a repeat of pair 2, so that its comparison is made within its own window.
 
 ## Forward-Looking Note: Paired Comparisons Beyond H1/H3
 
@@ -645,10 +684,10 @@ shared by both arms of the same set, then compare that delta against the
 reference's own delta (which should be ~0). Implemented via
 `binary_did_gee()` — a GEE with a logit link, clustered by customer,
 testing the group × arm interaction directly on the raw binary outcome
-(see "A Note on Statistical Methodology"). Applied three times (each real
-pair or the triplet against its matching reference), so the headline
-finding is whether all comparisons consistently show a larger decorrelation
-cost than the reference, not whether any single test clears p<0.05 in
+(see "A Note on Statistical Methodology"). Applied four times (each of the
+three real pairs, and the triplet, against its matching reference), so the headline
+finding is whether all four consistently show a larger decorrelation
+cost than the reference (the rule is entry 20, Revision 3), not whether any single test clears p<0.05 in
 isolation. Both arms of both reference sets are required — GEE's
 interaction term is not estimable without a reference-correlated cell.
 
@@ -1588,11 +1627,13 @@ At 1a's observed per-record cost (~$0.00232/record): approximately **$142–144 
 
 ## Limits of this Study
 
-**A minimal agent.** One model call per customer; no tools, memory or retrieval; one link, not a chain of agents; structured fields, not retrieved text. The results do not cover agents that have them. **One model, one prompt, one API.** `claude-haiku-4-5-20251001` at temperature 0 with a fixed prompt that gives no decision criteria; our numbers are for this one, and the design works for any. A smaller cross-model probe on three more capable models (Revision 3, R3-21) reports whether the main patterns held, shrank or reversed; it is Tier 2 and is never worded as "the findings hold across models". Replication on a later API version, or on a newer model, cannot set temperature at all; the pinned version is recorded, and a replication that cannot pin it is a different instrument. **Synthetic customers.** Generated records have no real covariance structure, and errors are injected independently across customers, whereas real errors cluster by source and time. For a stateless agent this changes how many decisions are affected (prevalence), not what one wrong record does; it would matter for an agent that reads many records at once. The advantage of synthetic data is that the true value of every field is known. **No outcome labels.** We measure how much decisions move, not whether they are right. **Evaluation awareness.** We removed the one cue we could change (`example.com`; a 30-customer test found no effect, which is weak evidence), but a clean synthetic record may remain a tell, and awareness may interact with corruption (a test-aware model might scrutinize anomalies differently), which comparing against the clean baseline does not remove. **The window effect:** cause unknown, one model, 3 of 30 customers in a small check. **Pilot-informed instruments** and a **provisional judge**, whose reframing label has no human check (H5, human audit). **Rankings cover tested fields only,** and an impact ranking is one of the three terms in impact x prevalence / cost. **Novelty.** This is empirical measurement for a deployed system class, not new theory; data cascades (Sambasivan et al., CHI 2021) are the motivation, and we measure only the first link.
+**A minimal agent.** One model call per customer; no tools, memory or retrieval; one link, not a chain of agents; structured fields, not retrieved text. The results do not cover agents that have them. **One model, one prompt, one API.** `claude-haiku-4-5-20251001` at temperature 0 with a fixed prompt that gives no decision criteria; our numbers are for this one, and the design works for any. A smaller cross-model probe on three more capable models (Cross-Model Probe, Revision 3) reports whether the main patterns held, shrank or reversed; it is Tier 2 and is never worded as "the findings hold across models". Replication on a later API version, or on a newer model, cannot set temperature at all; the pinned version is recorded, and a replication that cannot pin it is a different instrument. **Synthetic customers.** Generated records have no real covariance structure, and errors are injected independently across customers, whereas real errors cluster by source and time. For a stateless agent this changes how many decisions are affected (prevalence), not what one wrong record does; it would matter for an agent that reads many records at once. The advantage of synthetic data is that the true value of every field is known. **No outcome labels.** We measure how much decisions move, not whether they are right. **Evaluation awareness.** We removed the one cue we could change (`example.com`; a 30-customer test found no effect, which is weak evidence), but a clean synthetic record may remain a tell, and awareness may interact with corruption (a test-aware model might scrutinize anomalies differently), which comparing against the clean baseline does not remove. **The window effect:** cause unknown, one model, 3 of 30 customers in a small check. **Pilot-informed instruments** and a **provisional judge**, whose reframing label has no human check (H5, human audit). **Rankings cover tested fields only,** and an impact ranking is one of the three terms in impact x prevalence / cost. **Novelty.** This is empirical measurement for a deployed system class, not new theory; data cascades (Sambasivan et al., CHI 2021) are the motivation, and we measure only the first link.
 
 ## Pre-Registration Freeze
 
 This amendment is pre-registered only through its commit. Before the 5,000-call baseline starts: (1) commit this amendment and everything it describes, with a clean working tree; (2) run `check_amendment_consistency.py`, which exits non-zero if any number, pattern list, constant or table in this amendment that is also defined in code disagrees with the code; (3) run every test suite and validator listed below; (4) run `freeze_manifest.py write --stage collection`, which records the git commit and the sha256 of each artifact in `freeze_manifest_collection.json` (write-once; it refuses uncommitted artifacts); (5) run `freeze_manifest.py verify --stage collection` before the first condition is run, and again before analysis. Nothing frozen changes afterwards; a needed change is a new, dated, disclosed amendment, never an edit.
+
+**Protocol history.** This protocol was developed with two small pilot populations, found by auditing the runs' own records: **30 customers (seed 777)**, run from 3 October 2026 and used for the value-echo check, the blind judge, the email and window-effect work, and **100 customers (seed 42)**, used for 16 early condition runs, 100 real model decisions each: H1 individual fields and the H3 sets on 26 September 2026, and H2 at 15% magnitude and H4 plausible errors on 2 October 2026. All of these runs came after the amendment's first commit on 29 July 2026 (5faa454), which preceded any agent run. The two share no customer: 130 in all. The pilot informed the value-echo check and its floors, the blind judge, the reasoning-inertia measure, the isolated-corruption arm and the keyword-list corrections (the second found by testing patterns on constructed sentences, not by reading output). Each change is in the ledger with its reason, and the pilot's observations are treated as hypotheses, not findings. The confirmatory run's generation seed is **20261016**, passed explicitly (the generator's default is 42, so a forgotten flag would silently use the wrong population), and a collection-stage script, `check_pilot_disjoint.py`, asserts that the run's generation manifest records seed 20261016 (`generation_manifest.json`, written by the generator since 22 October: an append-only record of every generation run with its seed, n, whether the seed was explicit, the code hashes and the sha256 of every generated file), checks that no file changed since generation, regenerates the confirmatory seed to confirm the data matches it, regenerates every pilot population (seed 777 with 30 customers and seed 42 with 100) and fails if any customer appears in the confirmatory data, comparing full profiles without the customer id and email (customer k of a run comes from seed + k, so ids are positional and nearby seeds share customers) (checked by hand: the planned main run, seed 20261016 with n = 1000, shares no customer with seed 777 or seed 42 at n = 30, 100 or 1000). The pilot populations are those that `audit_input_populations.py` finds (it ties each results file to its input by the agent's `input_hash` and separates real runs from fixtures; its output is committed with this amendment). Because the generator's default seed is 42, a forgotten `--seed` flag would put 100 pilot customers into the confirmatory data; the explicit seed and `check_pilot_disjoint.py` guard against it. The seed-42 runs were end-to-end checks of the evaluators on real agent output; on 26 September they were structural pass/fail checks that print no substantive value, by design, and no protocol change cites them. The 2 October runs were the same kind of check: the Tier 2 end-to-end validation of the H4 redesign, run 22 minutes before that redesign's commit (5e9746c), whose message records them as an error check and whose validator prints no substantive value. The author does not recall the session in detail; his standing practice is not to inspect pilot results, and the redesign's changes are justified in the commit by design reasoning, simulations and planted fixtures, not by agent output. The commit reports 900 calls over nine conditions; 600 survive on disk, and the three implausible conditions' files were later overwritten by the 3 October seed-777 runs. No protocol change cites a 2 October result. The collection stage is frozen before any confirmatory data exist; the analysis stage is frozen after collection and before any dithered result from the confirmatory run is examined. Everything not listed as primary in the multiplicity map is exploratory and labelled so. The two-stage freeze documents, with commit hashes and timestamps, that the confirmatory analysis was fixed before the confirmatory data existed; it does not, and is not claimed to, prove that nobody looked.
 
 **Collection stage** (what produces and measures the data):
 - `business_decision_agent.py`
@@ -1661,6 +1702,48 @@ This amendment is pre-registered only through its commit. Before the 5,000-call 
 **Deliberately not frozen:** the human audit sample and its labels (produced after the run, from texts selected by the stratification above); the optional lookup of 1a's own citation data; and anything labeled exploratory.
 
 ---
+
+## Appendix: Operating Characteristics of the Decision Rules
+
+How often each pre-registered rule fires, by scenario. All figures: 850 stable customers, 2,500 to 6,000 simulated runs per scenario, effects net of the control in percentage points. They are recomputed with the realized stratum sizes from the baseline before the analysis freeze, by a simulation script that is added to the repository as an analysis-stage artifact with a test (D59), running 10,000 runs per scenario, so that a reader can rerun every number. The script also reports the **study-wide false-headline rate under a global null** (the probability that the full set of rules announces at least one Tier-1 headline when nothing is real), because Holm controls error only within a family.
+
+| Rule | Scenario | Fires |
+|---|---|---|
+| H1 (entry 19) | nothing real | 0% |
+| | a 4-point gap (below M) | 0% |
+| | 3 strong top fields, 2 no better than the comparison fields | 0% (the naive "24 of 30 and 15 of 30 Holm" rule: 55%) |
+| | 4 strong, 1 no better | 100% |
+| | 5 strong | 100% |
+| | a realistic spread (30, 25, 20, 15, 10 against 10, 10, 8, 6, 5, 5) | 85% |
+| | a uniform 10-point gap, exactly at M | 51% |
+| H3 (entry 20; four contrasts, 6,000 runs) | nothing real | 0% |
+| | four 6-point effects | 0% |
+| | four 10-point effects (at M) | 46% |
+| | four 12-point effects | 91% |
+| | four 15-point effects | 100% |
+| | three real and one with no effect | 2% |
+| | split signs | 0% |
+| | the opposite direction at 12 points | 95% (reported as such) |
+| H6 (entry 21) | no differential exposure | 7% |
+| | a true 2x / 1.5x exposure (typical gap 9.5 points) | 81% |
+| | a 3x / 2x exposure | 100% |
+| | (if the gap also had to reach M: 0%, 44%, 97%) | |
+| H7 (entry 22) | a clearly saturating curve (10, 22, 28, 29) | called saturating 80% |
+| | a curve exactly at the 0.25 ratio | a coin flip |
+| | linear and mildly concave curves | called growing 100% |
+| | an erratic curve (10, 22, 18, 26) | flagged 63% |
+| | a tiny curve | below floor 100% |
+| H8a (entry 23; per pair) | no synergy | 0% (3% without M) |
+| | 3, 6, 10 (at M) and 15 points of synergy | 0%, 3%, 51%, 98% |
+| H2 shape test (entry 17) | the two example curves (14, 16, 18, 20 and 1.5, 4, 9.5, 20) | cliff and smooth 100% |
+| | a decorative field (F = 2) | below floor 100% |
+| | a true s/F of 0.32 | mixed 92% |
+| | churn and spend cliffs, tenure decorative | candidate qualifies 87% |
+| Claim 2 dominance (entry 17) | equal effects; a near tie (14, 10, 10) | plural 100%; false solo 5% |
+| | a clear leader (24, 8, 6); one real effect (14, 6, 4) | solo 99%; solo 78% |
+| | tiny effects (6, 4); nothing real | null 99%; null 100% |
+
+**How to cite it accurately:** under the null both H1 rules fire 0%; the difference is elsewhere. With 3 strong top fields and 2 no better than the comparison fields, the naive aggregate rule fired 55% and the per-field rule 0%; on a non-material 4-point gap the naive rule fired 20% and the per-field rule (with M) 0%.
 
 ## Summary of Changes in This Amendment
 
@@ -1784,3 +1867,15 @@ source of renumbering errors.
 - **Pre-registration freeze** defined, with `freeze_manifest.py` (write-once, two stages) and `check_amendment_consistency.py` (amendment against code).
 - **Engine and agent**: isolated-corruption conditions in the shared engine (it builds 55); the agent's `--resume` and `--max_records`.
 - **Evaluators:** H5's is built and tested (with its validator); H6, H7 and H8 are not yet. Their analyses are specified in this amendment; each must be written and frozen (analysis stage) before any result is examined.
+
+### Revision 3 (before the collection freeze)
+
+- **Statistical methodology, entries 14 to 23:** evidence tiers; the multiplicity map (59 tests in eight families, Holm within each); windows and a block-cluster robustness check; the open claim slot for Claim 2 with its dominance rule, the customer-half replication split and the H2 shape test; materiality (M = 10 points) and absence claims; decision rules for H1, H3, H6, H7 and H8a (with H7's flat start, H8a's stable-and-net reading, and H8b's trigger and follow-up window); an appendix of operating characteristics.
+- **Stratification:** the stable stratum is primary for every drift analysis (H1, H2, H3, H4, H7, H8a).
+- **H5, human audit:** specified in full (codebook v1.1, about 250 texts, two waves, the 0.60 gate, the consequence rule, the 200-text minimum, a private fallback, the second judge); the reframing label has no human check; the judged scope adds the clean control's texts.
+- **Collection design:** the window-effect label.
+- **Limits of this Study:** a new section.
+- **Pre-registration freeze:** the protocol history; the status line, a dated Revision History and a disclosure of the AI assistant's role.
+- **H3:** "applied three times" corrected to four.
+- **Evaluators:** H6, H7 and H8 are built and tested (with a shared validator); H8's evaluator moves to the collection stage because H8b's trigger is its rule.
+
