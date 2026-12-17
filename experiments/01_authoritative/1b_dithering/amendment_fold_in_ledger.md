@@ -95,3 +95,33 @@ Summary bullets; the old filename; one phrase in Prompt Continuity. Nothing else
 2. Free rehearsal of `h1_baseline_replication.py` on the n=30 smoke baseline: **done.** 0.0% unmatched citations (0 of 1,189 items): the real agent writes exact field names. About 7.9 citations per decision (the uncapped prompt, versus 1a's 2-3). Top-5 overlap 4 of 5; the trigger did not fire.
 3. Build and freeze, before any result is examined: `evaluate_h5.py` **done** (reviewed and revised: confidence in "behavior changed", the three-text inertia rule, a completeness refusal; 22 check groups, 15 of 15 deliberate bugs caught, definitions added to the amendment); `evaluate_h6.py`, `evaluate_h7.py`, `evaluate_h8.py` **built 2026-12-03** with `validate_h678_schema.py` and `test_evaluate_h678.py` (19 check groups; analysis stage). Locked readings: H7's "flat start" (D108, approved 2026-12-07); H8a computed net of the control in the stable stratum (D109, approved 2026-12-07). H8b's trigger rebuilt (D110, R3-19): `check_and_generate_h8b.py` rewritten, `test_check_and_generate_h8b.py` added, `plan_collection.py --only_conditions` for the one-block follow-up, `evaluate_h8.py` moved to the collection-stage freeze.
 4. Before the baseline: `freeze_manifest.py write --stage collection`; generate everything once (see the reproducibility note); run the baseline; run `h1_baseline_replication.py` (for real, to the real path).
+
+## H. Revision 3 applied to the amendment (from `amendment_revision_3_DRAFT.md`, in batches)
+
+**Batch 1 (2026-12-17): R3-1 to R3-5**, as a new subsection "Revision 3: evidence tiers, multiplicity, windows, the claim slot and
+materiality (entries 14 to 18)" at the end of "A Note on Statistical Methodology". Nothing was deleted from the amendment.
+
+| R3 | Entry | What went in | Changed from the draft |
+|---|---|---|---|
+| R3-1 | 14 | the three evidence tiers | "passing the decision rule of their hypothesis" added to Tier 1, because R3-12's rules are what make a test a finding |
+| R3-2 | 15 | the multiplicity map | the draft's table recorded the amendment *before* Revision 3 (with a "gap" column); the amendment gets the final form: eight families, 59 tests, each with its decision rule and tier, and the stratification rule (R3-9) stated once |
+| R3-5 | 16 | windows and the analysis | none (status in the draft corrected from "proposed" to approved) |
+| R3-3, R3-4 | 17 | the claim slot, the dominance rule, the customer halves, the H2 shape test | the shape test states the D73 readings (two-sided McNemar plus s positive; the population in the control; frozen inside `evaluate_h2.py`) |
+| R3-3 | 18 | materiality and absence claims | "M is not applied to H6" (R3-12, the owner's decision) stated here, where M is defined |
+
+Checker: four new checks (entries present; the map's families F1 to F8 sum to 59; M equals the evaluators' constant; the halves
+namespace equals `customer_halves.PARTITION`) and four new self-test corruptions (32 checks; 27 of 27 corruptions caught).
+
+**Batch 2 (2026-12-17): R3-6 to R3-9, plus D114 and the cross-model limit.** Nothing was deleted; where the new text supersedes old
+text, it says so.
+
+| R3 | Where | What went in | Changed from the draft |
+|---|---|---|---|
+| R3-6 | H5, "Human audit (after the run)", appended | the full specification: codebook v1.1 (one question; "hard to call" replaces "ambiguous"); about 250 texts with the D111 quotas; the two waves (D112); gold; the 0.60 gate; the consequence rule; the false-positive floor; the miss rate; the 200-text minimum and a fallback documented privately (D113); sensitivity lines; the second judge (D71) | the draft's R3-6 had accumulated three rater designs (two raters plus an adjudicator; "served, not chosen"; D111); the amendment carries only the decided one. The old "fewer than 200 judge-audit texts or 100 zero-hit texts" minimum is replaced by D113. "Clean baseline negatives" are the clean control's texts (D114). The second judge's run covers about 11,000 texts with D114. The kappa caveat (an enriched sample) is stated |
+| R3-7 | Collection Design, after "Why this section exists" | the window-effect label | adds D104: not one provider's defect |
+| R3-8 | new section "Limits of this Study", before the freeze | the limits | adds one link, structured fields (D76, D79), the cross-model probe (R3-21), the later-API-version limit (R3-16), and the reframing label's missing human check |
+| R3-9 | entry 15 | stable-primary strata for H1, H2, H3, H4, H7, H8a | none (the evaluators were stratified earlier) |
+
+Checker: four new checks (the audit's specification and its quotas; the window-effect label; the Limits section's place) and three
+new corruptions (37 checks; 31 of 31 corruptions caught).
+

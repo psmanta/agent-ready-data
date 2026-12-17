@@ -1020,6 +1020,10 @@ The owner's one-hour limit sets the size: more than an hour brings complaints an
 
 **D113 (DECIDED by the owner, 2026-12-17): the human audit's coverage minimum is 200 complete texts** (80% of the 250 target). Below it, or with A1 agreement below 0.60, the pre-registered fallback is triggered (R3-6).
 
+**D114 (DECIDED by the owner, 2026-12-17): the judge also labels the clean re-run control's texts** for the three H4 fields (about 3,000 judgments, about $3), so the audit's clean negatives can measure the judge's false-positive rate. Applied to the amendment (R3-20).
+
+**D107 (DECIDED by the owner, 2026-12-17; was parked): a cross-model probe.** *Owner:* "the most obvious hole in the experiment"; a reviewer will ask how a one-model, self-funded study applies to more capable models. 300 customers, five baseline runs, the control and about ten conditions per model, on a capability ladder: Haiku 5.5, Sonnet 5.5 and Fable 5.2; about $60 to $110 at batch prices checked on 17 December 2026, from its own budget; after the main run; Tier 2 ("held, shrank or reversed"). Full design fixed before the analysis freeze (R3-21).
+
 ## Parked for later passes
 
 - Pass 2: the story in plain language, and the claims table (if we see X we claim Y; if not, we claim nothing).

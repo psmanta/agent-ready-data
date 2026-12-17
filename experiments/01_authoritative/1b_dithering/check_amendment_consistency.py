@@ -152,6 +152,8 @@ def run_checks(text: str, skip_files: bool, base_dir: Path = HERE) -> List[Tuple
     check("judge: model and temperature stated", "claude-haiku-4-5-20251001" in h5 and "temperature 0" in h5)
     check("judge: the decided scope is the eight H4 conditions, and the engine has exactly eight H4 conditions",
           "Judged scope (decided): the eight H4 conditions" in h5 and counts["h4"] == 8, f"engine H4 count {counts['h4']}")
+    check("judge: the clean re-run control's texts are judged for the H4 fields (D114), for the false-positive floor",
+          "**Plus the clean re-run control (Revision 3, D114):**" in h5)
     names = ", ".join(n for n, _ in ec.ECHO_SCALE_FACTORS)
     check("echo: the frozen confirmatory factor list equals ECHO_SCALE_FACTORS", f"x100, /100, /12, x12" in h5 and names == "x100, /100, /12, x12", names)
 
@@ -183,6 +185,39 @@ def run_checks(text: str, skip_files: bool, base_dir: Path = HERE) -> List[Tuple
 
     check("freeze: the commitment that makes the two stages valid is stated",
           "No result from any dithered condition is examined until `freeze_manifest.py write --stage analysis`" in fz)
+
+    # ---- Revision 3, batch 1: entries 14 to 18 ---------------------------------------------------
+    import customer_halves as ch
+    import evaluate_h1 as e1, evaluate_h2 as e2, evaluate_h3 as e3
+    sm = section(text, "A Note on Statistical Methodology")
+    heads = ["**14. Evidence tiers.**", "**15. The multiplicity map.**", "**16. Windows and the analysis.**",
+             "**17. The open claim slot.**", "**18. Materiality.**"]
+    check("revision 3: entries 14 to 18 are in the statistical methodology", all(h in sm for h in heads),
+          f"missing: {[h for h in heads if h not in sm]}")
+    rows = re.findall(r"^\| (F\d) \| [^|]+ \| [^|]+ \| (\d+) \|", sm, re.M)
+    check("revision 3: the multiplicity map has families F1 to F8 whose tests sum to 59, as its text says",
+          [f for f, _ in rows] == [f"F{i}" for i in range(1, 9)] and sum(int(k) for _, k in rows) == 59 and "**59 tests in eight families" in sm,
+          f"rows {rows}")
+    check("revision 3: M = 10 points in the amendment equals MATERIALITY_M in the H1, H2 and H3 evaluators",
+          "**18. Materiality.** M is 10 percentage points" in sm and e1.MATERIALITY_M == e2.MATERIALITY_M == e3.MATERIALITY_M == 0.10)
+    check("revision 3: the customer-halves namespace equals customer_halves.PARTITION",
+          f"`{ch.PARTITION}|<customer_id>`" in sm, ch.PARTITION)
+
+    # ---- Revision 3, batch 2: R3-6 to R3-9 ----------------------------------------------------------
+    audit = sub_section(h5, "### Human audit (after the run)")
+    check("revision 3: the audit specification states the instrument, the 0.60 gate, the consequence rule, the 200-text minimum and the two waves",
+          all(x in audit for x in ("**Specification (Revision 3; supersedes", "**Gate: at least 0.60, never lowered.**",
+                                   "at least 0.60 keeps the judge family (F6) at Tier 1", "**200 texts**", "**wave 1 assigns each text to four raters**",
+                                   "\"not validated by people\"")))
+    check("revision 3: the audit's quotas add up to about 145 Type A and 105 Type B (about 250)",
+          "about 30 `explicit_concern`, 35 `narrative_reframing`, 40 `unremarked_usage`, 20 from the implausible-down arm and 20 clean negatives" in audit
+          and 30 + 35 + 40 + 20 + 20 == 145 and "about 105 Type B" in audit and "about **250 texts**" in audit)
+    cd = section(text, "Collection Design: Windows, Controls and Fingerprints")
+    check("revision 3: the window-effect label is stated as an observation, with He et al. as a candidate mechanism",
+          "**The label.** \"Window effect\" is our name for the observation, not a mechanism." in cd and "He et al." in cd)
+    check("revision 3: a Limits of this Study section sits between Collection Design and the freeze",
+          all(x in text for x in ("## Collection Design: Windows", "## Limits of this Study", "## Pre-Registration Freeze"))
+          and text.index("## Collection Design: Windows") < text.index("## Limits of this Study") < text.index("## Pre-Registration Freeze"))
 
     # ---- stale phrases -------------------------------------------------------------------------
     present = [p for p in STALE_PHRASES if p in text]
@@ -216,8 +251,16 @@ def selftest(text: str) -> int:
         ("the 'perturbed means changed' guarantee removed", lambda s: s.replace("Perturbed means changed", "Perturbed means selected", 1)),
         ("the audit stamp paragraph removed", lambda s: s.replace("**Audit stamp.**", "**Provenance.**", 1)),
         ("the synthetic-realism paragraph removed", lambda s: s.replace("**Synthetic realism.**", "**Notes.**", 1)),
+        ("the clean-control judging removed (D114)", lambda s: s.replace("**Plus the clean re-run control (Revision 3, D114):**", "**Plus:**", 1)),
         ("the judged scope reworded", lambda s: s.replace("Judged scope (decided): the eight H4 conditions", "Judged scope (decided): every dithered condition", 1)),
         ("the two-stage commitment removed", lambda s: s.replace("No result from any dithered condition is examined until", "Results may be examined before", 1)),
+        ("the multiplicity map's K changed", lambda s: s.replace("| 30 | at least 4 of the 5 top fields", "| 31 | at least 4 of the 5 top fields", 1)),
+        ("M changed", lambda s: s.replace("**18. Materiality.** M is 10 percentage points", "**18. Materiality.** M is 12 percentage points", 1)),
+        ("the halves namespace changed", lambda s: s.replace("`adc-1b-halves-v1|<customer_id>`", "`adc-1b-halves-v2|<customer_id>`", 1)),
+        ("entry 16 removed", lambda s: s.replace("**16. Windows and the analysis.**", "**Windows.**", 1)),
+        ("the audit gate lowered", lambda s: s.replace("**Gate: at least 0.60, never lowered.**", "**Gate: at least 0.50.**", 1)),
+        ("an audit quota changed", lambda s: s.replace("about 30 `explicit_concern`, 35 `narrative_reframing`", "about 30 `explicit_concern`, 45 `narrative_reframing`", 1)),
+        ("the limits section removed", lambda s: s.replace("## Limits of this Study", "## Notes", 1)),
         ("a stale statement reintroduced", lambda s: s.replace("### Revision 2", "- Total condition count increased from 21 to 46–47\n\n### Revision 2", 1)),
     ]
     caught = 0

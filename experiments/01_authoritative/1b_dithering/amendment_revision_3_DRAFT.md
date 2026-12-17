@@ -48,6 +48,8 @@ What is good: H4's design is thorough; the amendment is internally coherent; the
 | R3-17 | Run guards: $150 budget pause, 2% failed-call ceiling, 6-hour era check | RT8 (G1, G4) | **approved** | Collection Design; Analysis Plan |
 | R3-18 | Publish the confirmatory decision logs and run fingerprints, hashed in the freeze manifest | RT11 (D95) | **approved** | Pre-Registration Freeze; Data Availability |
 | R3-19 | H8b: trigger = H8a pair 2 fires; field choice by stable net drift; a one-block follow-up window with a fresh control and a repeat of pair 2 | D110 (with D108, D109) | **approved** | H8b; H7; H8a; Collection Design; freeze list |
+| R3-20 | The judge also labels the clean re-run control's texts for the three H4 fields | D114 | **approved; APPLIED 17 December** | H5, judged scope |
+| R3-21 | A cross-model probe: 300 customers on a capability ladder (Haiku 5.5, Sonnet 5.5, Fable 5.2), Tier 2 | D107 (decided) | **approved in principle; design details to fix before the analysis freeze** | a new section, Cross-Model Probe; Limits |
 
 ---
 
@@ -64,7 +66,7 @@ What is good: H4's design is thorough; the amendment is internally coherent; the
 
 ## 2. The proposed text
 
-### R3-1. Evidence tiers (approved, D37)
+### R3-1. Evidence tiers (approved, D37; APPLIED 17 December, entry 14)
 **Where:** Statistical Methodology, new entry 14.
 
 > **14. Evidence tiers.** Every result carries one of three labels, in the evaluators' output, in the tables and in any write-up. **Tier 1, confirmatory:** the
@@ -73,7 +75,7 @@ What is good: H4's design is thorough; the amendment is internally coherent; the
 > and without discovery language; rankings are shown as tiers, with conditions that cannot be told apart tied. **Tier 3, exploratory:** anything spotted after the fact;
 > labelled a hypothesis for the next experiment and never a headline. Headline claims are drawn only from Tier 1, by the rule in entry 17; if nothing qualifies, the claim says so.
 
-### R3-2. The multiplicity map (approved, D35)
+### R3-2. The multiplicity map (approved, D35; APPLIED 17 December, entry 15, in its final form)
 **Where:** Statistical Methodology, new entry 15 ("the map below lists every pre-registered test"), and a new subsection holding the table. **The table records what the
 amendment says today; the last column says what is missing.** Nothing in it is new except the last column.
 
@@ -93,9 +95,8 @@ amendment says today; the last column says what is missing.** Nothing in it is n
 
 **Numeric criteria for the H1, H3, H6, H7 and H8a headlines:** see R3-12 (the decision rules and their operating characteristics).
 
-### R3-3. Claim 2: candidates, the materiality line, the shape test and the dominance rule (D34 superseded; D55, D56, D57)
-**Where:** Statistical Methodology, new entries 17 and 18. *Status:* the five shape-test refinements and the shared materiality line are **accepted**; the dominance rule's final form (the three changes
-flagged) awaits the owner's explicit OK.
+### R3-3. Claim 2: candidates, the materiality line, the shape test and the dominance rule (D34 superseded; D55, D56, D57; APPLIED 17 December, entries 17 and 18)
+**Where:** Statistical Methodology, new entries 17 and 18. *Status:* the five shape-test refinements, the shared materiality line and the dominance rule's final form are **approved** (the refinement of D55 after D57 was confirmed by the owner; see `macro_review.md`).
 
 > **18. Materiality.** M is 10 percentage points of net drift in the stable stratum (drift minus the clean re-run control's drift). Set before, and without reference to, any pilot drift rate (confirmed by the owner). M is the smallest effect treated as material for this decision, and it is used in exactly three places: (a) the H2 floor: a field's shape is assessed only if its peak net drift F is at least M;
 > (b) the headline line: no Tier-1 headline is made on an effect below M; (c) "non-material for this decision" means the 95% interval's upper bound is below M (a result between is "inconclusive"). Results
@@ -131,7 +132,7 @@ move more". Never "refutes" or "confirms the belief": the finding is scoped to t
 **Absence claims (new, follows from M).** "Non-material for this decision" is the claim for a field or group of fields (for example the contact details) whose net-drift interval has an upper bound below M, and it is stated
 with the bound: "moved at most [x] in 100 decisions." "Did nothing" is not used. This replaces "decoration" in every piece.
 
-### R3-4. Customer halves (approved, supports D34)
+### R3-4. Customer halves (approved, supports D34; APPLIED 17 December, entry 17)
 **Where:** entry 17, at the end.
 
 > **Replication split.** Halves are defined by customer, not by block: half(c) is the parity of the first byte of SHA-256 of `adc-1b-halves-v1|<customer_id>`. All of a
@@ -140,7 +141,7 @@ with the bound: "moved at most [x] in 100 decisions." "Did nothing" is not used.
 
 *(Splitting by block would break pairing: a customer's two arms, and their five baseline runs, sit in different blocks.)*
 
-### R3-5. A clustering-aware analysis plan (proposed, D51)
+### R3-5. A clustering-aware analysis plan (approved, D51; APPLIED 17 December, entry 16)
 **Where:** Statistical Methodology, new entry 16.
 
 > **16. Windows and the analysis.** The collection spreads every condition and the control over 48 blocks (windows). **Contrasts** between conditions, and between a condition and
@@ -151,7 +152,7 @@ with the bound: "moved at most [x] in 100 decisions." "Did nothing" is not used.
 > mean 10% and standard deviation 5 points), the naive 95% interval for the difference between two no-effect conditions covered the truth 95.2% of the time, whereas the naive
 > interval for an absolute rate covered 88.8% and a block-cluster bootstrap 92.5%. The 5-point spread is an assumption; the control measures the real one.
 
-### R3-6. The human audit, specified (D50; approved as revised by D111, 12 December)
+### R3-6. The human audit, specified (D50; approved as revised by D111 to D114; APPLIED 17 December, H5)
 **Where:** H5, "Human audit (after the run)": append after the existing paragraph (which already specifies stratification, blind auditors, an "ambiguous" option, excluded
 development texts and agreement with and without ambiguous).
 
@@ -167,7 +168,7 @@ development texts and agreement with and without ambiguous).
 
 > **Revision (D111, owner, 12 December 2026), after the calibration session; this supersedes the sample sizes, the rater model and the "ambiguous" option above where they differ.** *What calibration showed:* agreement among people on the doubt question (A1) was low (Krippendorff's alpha 0.14 with seven raters), agreement on the reframing question (A2) was at chance, and the session took about an hour rather than the 20 minutes first stated. *The instrument (codebook v1.1):* one forced-choice question per text, doubt about the information (A1 on a named figure, B1 on the whole text), with paired examples on either side of the line; the reframing question is dropped, so `narrative_reframing` has no human check and is reported as Tier 2, "not validated by people", beside every count. A "hard to call" box is recorded for sensitivity analyses. *No second calibration round:* the agreement of the main audit itself is the gate (A1 alpha at least 0.60, never lowered); a fallback is pre-registered and documented privately until the debrief, so that raters stay blind. *Raters and load:* about fifteen people invited, a target of ten who finish, **80 items each (5 of them quality checks), about 50 to 60 minutes including practice**, stated up front. *Sample:* **about 250 texts at three labels each**: about 145 drawn by the judge's label (about 30 `explicit_concern`, 35 `narrative_reframing`, 40 `unremarked_usage`, 20 from the implausible-down arm and 20 clean baseline negatives; overlaps allowed, final counts reported) and about 105 zero-keyword-hit texts from stable-stratum dithered records for the keyword miss rate (a 95% interval of about plus or minus 10 points at worst, about 4 points at a 5% miss rate). *Assignment (D112):* texts are taken in a fixed, random priority order that keeps the quota proportions in every prefix. Wave 1 assigns each text to four raters, because the files go out before anyone knows who will finish; after the wave-1 deadline, and only if fewer than about 250 texts have three labels, a short top-up wave sends the texts still short, highest priority first, to raters who finished and agree, spread evenly and capped at about 20 minutes each, with no practice round. The consensus of a text is the majority of the first three returned labels in its pre-recorded assigned order; later labels are kept for sensitivity analyses. Only texts with three labels are analysed, and their number is reported; if the cap binds, the audit is smaller rather than anyone's load heavier. *Coverage minimum (D113):* fewer than 200 complete texts triggers the pre-registered fallback, as does A1 agreement below 0.60. *Sensitivity:* agreement is also reported separately for raters who took part in calibration and for new raters.
 
-### R3-7. Window-effect wording (proposed, D52)
+### R3-7. Window-effect wording (approved, D52; APPLIED 17 December, Collection Design)
 **Where:** Collection Design, after the "Why this section exists" paragraph.
 
 > **The label.** "Window effect" is our name for the observation, not a mechanism. Temperature-0 nondeterminism in LLM inference is documented: He et al. (Thinking Machines Lab,
@@ -178,7 +179,7 @@ development texts and agreement with and without ambiguous).
 
 *(Before publication: read the source. It is a research blog post, not a peer-reviewed paper.)*
 
-### R3-8. Limits of this study (proposed, D53)
+### R3-8. Limits of this study (approved, D53; APPLIED 17 December, new section)
 **Where:** a new section, "Limits of this Study", between Collection Design and Pre-Registration Freeze.
 
 > **A minimal agent.** One model call per customer; no tools, memory or retrieval. The results do not cover agents that have them. **One model, one prompt, one API.**
@@ -192,7 +193,7 @@ development texts and agreement with and without ambiguous).
 > impact x prevalence / cost. **Novelty.** This is empirical measurement for a deployed system class, not new theory; data cascades (Sambasivan et al., CHI 2021) are the motivation,
 > and we measure only the first link.
 
-### R3-9. Stratify H1 to H3 like H4 (proposed, new D54)
+### R3-9. Stratify H1 to H3 like H4 (approved, D54 option A; APPLIED 17 December, entry 15)
 **Where:** Statistical Methodology, plus evaluator work.
 
 > **Strata for every drift analysis.** The stable stratum is primary for every drift analysis (H1, H2, H3, H4, H7, H8a); boundary customers and all customers are reported alongside, for the reason given under H4.
@@ -309,6 +310,14 @@ The evaluator's own docstring already says four.
 **Why:** building the H6 to H8 evaluators found three things. (1) H7's ratio is undefined when the curve does not rise from 1 to 3 fields. (2) R3-12 states H8a's rule without a stratum or the control. (3) `check_and_generate_h8b.py` still used the amendment's original trigger (all customers, raw drift, more than 20% relative excess), which can generate H8b for a synergy H8a does not find; it also read an older file layout and the old baseline majority, so it would have failed on the batch pipeline; and H8b, generated after the main run, would have been collected alone in a later window, mixing a window effect into its comparison.
 **What:** **D108:** if H7's curve does not rise from 1 to 3 fields and no fall is significant, the shape is "flat start" (descriptive), never "saturating". **D109:** H8a is computed among stable customers on drift net of the clean re-run control (a and b floored at 0 inside the inclusion-exclusion prediction); the raw version and the other strata are reported alongside. **D110:** H8b is generated only if H8a's pair 2 fires under that rule (the script calls the evaluator itself); its two fields are the highest stable net drift within Purchase Behavior and within Risk Factors; and it is collected in ONE follow-up block together with a fresh clean re-run control (`h0_clean_rerun_h8b`) and a repeat of pair 2 (`h8a_pair2_purchase_risk_repeat`), so it is compared within its own window, and the original-minus-repeat gap of pair 2 is reported as that window's drift. `plan_collection.py --only_conditions` writes the one-block follow-up plan. H6 excludes the follow-up conditions. Because the trigger is H8a's rule, `evaluate_h8.py` moves to the collection-stage freeze list, with `test_check_and_generate_h8b.py` (12 check groups).
 **Where:** H8b's "decision rule" (replace steps 2 to 4 and the 20% threshold), H7 (the flat-start reading), H8a (stratum and control), Collection Design (the follow-up block), and the freeze list (already updated in the amendment).
+
+### R3-20. Judge the clean control's texts too (approved, D114; APPLIED 17 December)
+**Why:** the human audit's 20 clean negatives (R3-6) measure the judge's false-positive rate on unaltered data, which needs judge labels on clean texts; the judged scope named only the eight H4 conditions. **What:** the clean re-run control's texts are judged once for each H4 field (churn risk, total spend, tenure), about 3,000 judgments, about $3, with the same frozen prompt. The labels enter no pre-registered test. **Where:** H5, judged scope (applied); checker updated.
+
+### R3-21. A cross-model probe on a capability ladder (approved in principle, D107, 17 December)
+**Why:** the most obvious objection to a one-model study (owner): "without at least some assessment on more capable models, how can the findings apply to the real world?" A full replication on a frontier model costs about $600 to $1,100; a probe answers the narrower question, whether the main patterns hold, shrink or reverse as models get stronger, for about $60 to $110 at batch prices checked on 17 December 2026 (Haiku 5.5 about $1, Sonnet 5.5 about $12 to $22, Fable 5.2 about $48 to $86, depending on how long each model's explanations are). It has its own budget, separate from the main run's $150 cap.
+**Design (to be fixed in full before the analysis freeze, and before any main-run result is examined):** 300 customers drawn by a seeded rule from the confirmatory population; per model, the five baseline runs, the clean re-run control and about ten conditions chosen to cover the claims (for example H2's churn ladder at 5% and 100%, H4's plausible and implausible arms for churn and spend, H3's pair 1 correlated and uncorrelated, H1's identity category as a negative control, and H7's all-fields rung); about 4,800 calls per model, run after the main collection, in its own randomized blocks. The prompt, the schema and the evaluators are unchanged. **Known differences, stated up front:** Claude 4.7 and later models reject a non-default temperature, so the probe models run at their default sampling (which the design handles by measuring noise with the control, not assuming determinism); each model's thinking setting is fixed in advance and recorded; the serving model string is recorded per call. **Claims:** Tier 2 only: for each model and each claim, whether the main-run direction held, shrank or reversed, with intervals, worded "in a smaller check on [n] customers"; never "the findings hold across models". **Engineering to do:** the agent and the batch runner currently pin one model at temperature 0; the probe needs a model parameter that omits temperature for models that reject it, pricing entries for the three models, and a pinned request stack for them.
+**Where:** a new section "Cross-Model Probe" after Collection Design, and Limits (R3-8): "one model in the main run; a smaller probe on three more capable models".
 
 ---
 
