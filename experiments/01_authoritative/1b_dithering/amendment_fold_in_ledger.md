@@ -138,3 +138,20 @@ new corruptions (37 checks; 31 of 31 corruptions caught).
 Checker: six new checks (entries 19 to 23; the H6, H7 and H8 constants against the evaluators; the appendix; the status line and
 history; the protocol history's seed; H3's "four times") and five new corruptions (43 checks; 36 of 36 corruptions caught).
 
+**Batch 4 (2026-12-17): R3-15 to R3-19 and R3-21. Revision 3 is now fully applied.**
+
+| R3 | Where | What went in | Changed from the draft |
+|---|---|---|---|
+| R3-15 | Collection Design ("Batch mode", after Mechanics; the timing sentence in "What this does not do"); Limits | batch mode; the 24-hour timing; the batch-versus-standard limit with the smoke result | the smoke result is shortened to one sentence in Limits |
+| R3-16 | Collection Design, the run fingerprint | the pinned request stack | the Limits sentence went in with R3-8 |
+| R3-17 | Collection Design ("Running the collection: three guards"); entry 16 (eras) | the budget pause, the failed-call ceiling and the era check | none |
+| R3-18 | Pre-Registration Freeze (one paragraph); a new Data Availability section | the published logs | the hashes are recorded "in a manifest written when the analysis stage is frozen" (the freeze manifest lists code, not data); the judges' labels are published too; the meaning of "reproducible" (D92) |
+| R3-19 | Collection Design ("The H8b follow-up block") | the follow-up block | the trigger and readings went in with entry 23 |
+| R3-21 | a new section "Cross-Model Probe (Revision 3)" before Limits | the probe | model strings named; "300 customers" in the wording |
+
+Checker: five new checks (batch mode; the guards against `collection_common`; the pinned API version against the agent; the H8b
+follow-up conditions; the probe and Data Availability sections) and five new corruptions (48 checks; 41 of 41 corruptions caught).
+**Still to build (promised by the text, analysis stage):** the block-cluster bootstrap (entry 16), the operating-characteristics
+script (the appendix, D59), the data-hash manifest (Data Availability), the second-judge client (H5), and the cross-model probe's
+model parameter (the probe).
+

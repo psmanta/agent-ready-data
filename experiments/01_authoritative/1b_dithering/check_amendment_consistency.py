@@ -235,6 +235,21 @@ def run_checks(text: str, skip_files: bool, base_dir: Path = HERE) -> List[Tuple
           "**Protocol history.**" in fz and "**20261016**" in fz and "`check_pilot_disjoint.py`" in fz)
     check("revision 3: H3 says the test is applied four times", "Applied four times (each of the\nthree real pairs, and the triplet" in text)
 
+    # ---- Revision 3, batch 4: R3-15 to R3-21 ---------------------------------------------------------
+    import collection_common as cc
+    import business_decision_agent as bda
+    check("revision 3: batch mode is stated (a block is one batch; confirmatory data never mixes modes)",
+          "**A block is one batch**" in cd and "confirmatory data never mixes the two" in cd)
+    check("revision 3: the run guards in the text equal collection_common's constants ($150, 2%, 6 hours)",
+          cc.DEFAULT_BUDGET_USD == 150 and "would pass $150" in cd and cc.FAILURE_CEILING == 0.02 and "above 2% of attempted tasks" in cd
+          and cc.ERA_GAP_HOURS == 6 and "more than 6 hours between one block's end" in cd)
+    check("revision 3: the pinned API version in the text equals the agent's ANTHROPIC_API_VERSION",
+          f"`anthropic-version: {bda.ANTHROPIC_API_VERSION}`" in cd and bda.ANTHROPIC_API_VERSION == "2023-06-01")
+    check("revision 3: the H8b follow-up block names the conditions check_and_generate_h8b.py writes",
+          "`h0_clean_rerun_h8b`" in cd and "`h8a_pair2_purchase_risk_repeat`" in cd)
+    check("revision 3: the Cross-Model Probe and Data Availability sections exist; the probe is Tier 2",
+          "## Cross-Model Probe (Revision 3)" in text and "## Data Availability" in text and "Tier 2 only" in section(text, "Cross-Model Probe (Revision 3)"))
+
     # ---- stale phrases -------------------------------------------------------------------------
     present = [p for p in STALE_PHRASES if p in text]
     check("no known stale statement remains", not present, f"found: {present}")
@@ -282,6 +297,11 @@ def selftest(text: str) -> int:
         ("the revision history removed", lambda s: s.replace("## Revision History", "## History", 1)),
         ("the confirmatory seed changed in the protocol history", lambda s: s.replace("**20261016**", "**20261015**", 1)),
         ("H3's 'three times' reintroduced", lambda s: s.replace("Applied four times (each of the\nthree real pairs, and the triplet", "Applied three times (each real\npair or the triplet", 1)),
+        ("the budget cap changed in the text", lambda s: s.replace("would pass $150", "would pass $250", 1)),
+        ("the failed-call ceiling changed", lambda s: s.replace("above 2% of attempted tasks", "above 5% of attempted tasks", 1)),
+        ("the pinned API version changed", lambda s: s.replace("`anthropic-version: 2023-06-01`", "`anthropic-version: 2026-10-21`", 1)),
+        ("batch mode removed", lambda s: s.replace("**A block is one batch**", "**Blocks are batched**", 1)),
+        ("the probe promoted to Tier 1", lambda s: s.replace("**Claims.** Tier 2 only:", "**Claims.** Tier 1:", 1)),
         ("a stale statement reintroduced", lambda s: s.replace("### Revision 2", "- Total condition count increased from 21 to 46–47\n\n### Revision 2", 1)),
     ]
     caught = 0
