@@ -117,6 +117,8 @@ def main() -> int:
                     help="batch (default; Message Batches API, half price) or standard (one call at a time; diagnostics)")
     ap.add_argument("--poll_seconds", type=float, default=60.0, help="batch mode: seconds between status checks")
     ap.add_argument("--no_caffeinate", action="store_true", help="do not keep the machine awake (macOS)")
+    ap.add_argument("--allow_other_endpoint", action="store_true",
+                    help="run even if ANTHROPIC_BASE_URL or ANTHROPIC_AUTH_TOKEN would route calls elsewhere (never for confirmatory data)")
     ap.add_argument("--allow_version_mismatch", action="store_true",
                     help="run even if the installed request libraries differ from the pinned versions (never for confirmatory data)")
     ap.add_argument("--cost_per_call", type=float, default=0.00256, help="standard price per call, for the estimate only")
@@ -162,6 +164,11 @@ def main() -> int:
         print("❌ the request libraries differ from the pinned versions (business_decision_agent.PINNED_PACKAGES):\n   "
               + "\n   ".join(mismatches) + "\n   Install the pinned versions (requirements.txt), or pass --allow_version_mismatch "
               "for a non-confirmatory run. Nothing was sent.")
+        return 2
+    problems = BDA.endpoint_problems()
+    if problems and not a.allow_other_endpoint:
+        print("❌ the calls would not go straight to Anthropic's API on your own key:\n   " + "\n   ".join(problems)
+              + "\n   Fix the environment (or .env), or pass --allow_other_endpoint for a non-confirmatory run. Nothing was sent.")
         return 2
     keep_awake(a.no_caffeinate)
     failed = []

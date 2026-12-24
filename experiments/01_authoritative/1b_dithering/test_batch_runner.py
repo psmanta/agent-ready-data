@@ -168,7 +168,7 @@ fc = FakeClient(fail_once=fail)
 import run_collection as RC
 BR.default_client = lambda: fc
 def rc(*args):
-    old = sys.argv; sys.argv = ["run_collection.py", "--plan_dir", str(PLAN), "--no_caffeinate", "--poll_seconds", "0", "--allow_version_mismatch", *args]
+    old = sys.argv; sys.argv = ["run_collection.py", "--plan_dir", str(PLAN), "--no_caffeinate", "--poll_seconds", "0", "--allow_version_mismatch", "--allow_other_endpoint", *args]
     try: return quiet(RC.main)
     finally: sys.argv = old
 assert rc("--dry_run") == 0 and fc.messages.batches.creates == 0; ok("a dry run sends nothing")
@@ -228,7 +228,7 @@ def fresh_plan(name):
     quiet(PC.write_plan, eo, eo / "collection", B, 5, 11)
     return eo / "collection", CC.load_plan(eo / "collection")[1]
 def rc_in(plan_dir, *args):
-    old = sys.argv; sys.argv = ["run_collection.py", "--plan_dir", str(plan_dir), "--no_caffeinate", "--poll_seconds", "0", "--allow_version_mismatch", "--yes", *args]
+    old = sys.argv; sys.argv = ["run_collection.py", "--plan_dir", str(plan_dir), "--no_caffeinate", "--poll_seconds", "0", "--allow_version_mismatch", "--allow_other_endpoint", "--yes", *args]
     try:
         buf = io.StringIO()
         with contextlib.redirect_stdout(buf): code = RC.main()
@@ -317,5 +317,37 @@ era_of = {t["task_id"]: t["block"] for b in bb7 for t in bb7[b]}
 rows_out = [x for f in sorted((P7.parent).rglob("*.jsonl")) if "collection" not in f.parts for x in CC.read_jsonl(f, tolerant=True) if "collection_era" in x]
 assert rows_out and all(x["collection_era"] == eras7["block_era"][str(x["collection_block"])] for x in rows_out)
 ok(f"every collected row ({len(rows_out)}) carries collection_era, matching its block's era")
+
+print("Q8  calls go straight to Anthropic's API on the owner's own key")
+saved_env = {k: os.environ.get(k) for k in ("ANTHROPIC_BASE_URL", "ANTHROPIC_API_URL", "ANTHROPIC_AUTH_TOKEN", "ANTHROPIC_API_KEY")}
+def setenv(**kw):
+    for k in saved_env: os.environ.pop(k, None)
+    for k, v in kw.items(): os.environ[k] = v
+try:
+    setenv(ANTHROPIC_API_KEY="sk-test")
+    assert A.endpoint_problems() == []; ok("no gateway variables and a key: nothing to report")
+    setenv(ANTHROPIC_API_KEY="sk-test", ANTHROPIC_BASE_URL="https://api.anthropic.com")
+    assert A.endpoint_problems() == []; ok("ANTHROPIC_BASE_URL set to Anthropic's own host is fine")
+    setenv(ANTHROPIC_API_KEY="sk-test", ANTHROPIC_BASE_URL="https://llm-gateway.example.internal/anthropic")
+    assert any("llm-gateway.example.internal" in p for p in A.endpoint_problems()); ok("a gateway or proxy base URL is reported by host")
+    setenv(ANTHROPIC_API_KEY="sk-test", ANTHROPIC_AUTH_TOKEN="tok")
+    assert any("ANTHROPIC_AUTH_TOKEN" in p for p in A.endpoint_problems()); ok("a bearer token (how gateways authenticate) is reported")
+    setenv(ANTHROPIC_BASE_URL="https://llm-gateway.example.internal")
+    P9b, bb9b = fresh_plan("q8_gateway"); fc = FakeClient(); BR.default_client = lambda: fc
+    old = sys.argv; sys.argv = ["run_collection.py", "--plan_dir", str(P9b), "--no_caffeinate", "--poll_seconds", "0", "--allow_version_mismatch", "--yes"]
+    try:
+        buf = io.StringIO()
+        with contextlib.redirect_stdout(buf): code = RC.main()
+    finally:
+        sys.argv = old
+    assert code == 2 and fc.messages.batches.creates == 0 and "not go straight to Anthropic" in buf.getvalue()
+    ok("a real run that would go through a gateway (or without a key) is refused before anything is sent")
+    setenv(ANTHROPIC_API_KEY="sk-test", ANTHROPIC_AUTH_TOKEN="tok")
+    fp = BR.batch_fingerprint(paths["input"], paths["decisions"], 1, MODEL, 0.0, 1024)
+    assert fp["endpoint_problems"] and "ANTHROPIC_AUTH_TOKEN" in fp["endpoint_problems"][0]; ok("the run fingerprint records any endpoint problem")
+finally:
+    for k, v in saved_env.items():
+        if v is None: os.environ.pop(k, None)
+        else: os.environ[k] = v
 
 print(f"\n{n_checks} check groups passed")

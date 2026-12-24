@@ -1024,6 +1024,8 @@ The owner's one-hour limit sets the size: more than an hour brings complaints an
 
 **D107 (DECIDED by the owner, 2026-12-17; was parked): a cross-model probe.** *Owner:* "the most obvious hole in the experiment"; a reviewer will ask how a one-model, self-funded study applies to more capable models. 300 customers, five baseline runs, the control and about ten conditions per model, on a capability ladder: Haiku 5.5, Sonnet 5.5 and Fable 5.2; about $60 to $110 at batch prices checked on 17 December 2026, from its own budget; after the main run; Tier 2 ("held, shrank or reversed"). Full design fixed before the analysis freeze (R3-21).
 
+**D115 (2026-12-24, before the freeze; the owner asked whether the run would use his own key rather than his employer's gateway): an endpoint guard.** The Anthropic SDKs honour `ANTHROPIC_BASE_URL` and `ANTHROPIC_AUTH_TOKEN` from the environment or `.env`, so a machine set up for a company gateway could silently route the study's calls through it, breaking the stated independence (self-funded, own key). `business_decision_agent.endpoint_problems()` reports a non-Anthropic base URL, a bearer token, or a missing key; `run_collection.py` refuses a real run if any is present (`--allow_other_endpoint` only for non-confirmatory runs); the fingerprint records it. Tested (`test_batch_runner.py` Q8, 6 checks). Also noted: the holiday 2x promotion covers Claude plans, not the API, so it does not apply to the run.
+
 ## Parked for later passes
 
 - Pass 2: the story in plain language, and the claims table (if we see X we claim Y; if not, we claim nothing).

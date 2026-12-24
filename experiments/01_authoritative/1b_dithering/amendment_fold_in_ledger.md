@@ -155,3 +155,7 @@ follow-up conditions; the probe and Data Availability sections) and five new cor
 script (the appendix, D59), the data-hash manifest (Data Availability), the second-judge client (H5), and the cross-model probe's
 model parameter (the probe).
 
+**After Revision 3 (2026-12-24, before the freeze): D115, the endpoint guard.** Collection Design, the pinned-stack sentence, extended
+by one clause; `business_decision_agent.endpoint_problems()`, a refusal in `run_collection.py`, a fingerprint field, and
+`test_batch_runner.py` Q8 (51 check groups).
+

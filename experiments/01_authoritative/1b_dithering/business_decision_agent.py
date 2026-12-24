@@ -200,6 +200,27 @@ def request_stack_mismatches() -> List[str]:
     return out
 
 
+OFFICIAL_API_HOST = "api.anthropic.com"
+
+
+def endpoint_problems() -> List[str]:
+    """Reasons a call would NOT go straight to Anthropic's API on the owner's own key (empty list: it would).
+    The SDKs honour ANTHROPIC_BASE_URL (a proxy or company gateway) and ANTHROPIC_AUTH_TOKEN (a bearer token, which is
+    how gateways authenticate) from the environment or .env; either would route the study's calls elsewhere and break
+    the independence the study states (self-funded, the owner's own key, no provider or employer infrastructure)."""
+    import os
+    from urllib.parse import urlparse
+    out = []
+    base = os.environ.get("ANTHROPIC_BASE_URL") or os.environ.get("ANTHROPIC_API_URL")
+    if base and urlparse(base).hostname != OFFICIAL_API_HOST:
+        out.append(f"ANTHROPIC_BASE_URL points at {urlparse(base).hostname!r}, not {OFFICIAL_API_HOST}")
+    if os.environ.get("ANTHROPIC_AUTH_TOKEN"):
+        out.append("ANTHROPIC_AUTH_TOKEN is set (gateways authenticate this way); unset it so the API key is used")
+    if not os.environ.get("ANTHROPIC_API_KEY"):
+        out.append("ANTHROPIC_API_KEY is not set (expected in the project's .env)")
+    return out
+
+
 def display_record(record: Dict[str, Any]) -> Dict[str, Any]:
     """The record as the model sees it: record_id is bookkeeping, never shown to the model."""
     return {k: v for k, v in record.items() if k != "record_id"}
@@ -342,6 +363,7 @@ class BusinessDecisionAgent(BaseExperimentAgent):
             "system_prompt_sha256": hashlib.sha256(SYSTEM_PROMPT.encode()).hexdigest(),
             "anthropic_api_version": ANTHROPIC_API_VERSION,
             "request_stack_mismatches": request_stack_mismatches(),
+            "endpoint_problems": endpoint_problems(),
             "agent_file_sha256": sha256_file(__file__),
             "input_file": str(input_path),
             "input_file_sha256": sha256_file(input_path),
