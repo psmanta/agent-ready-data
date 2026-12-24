@@ -250,6 +250,10 @@ def run_checks(text: str, skip_files: bool, base_dir: Path = HERE) -> List[Tuple
     check("revision 3: the Cross-Model Probe and Data Availability sections exist; the probe is Tier 2",
           "## Cross-Model Probe (Revision 3)" in text and "## Data Availability" in text and "Tier 2 only" in section(text, "Cross-Model Probe (Revision 3)"))
 
+    # ---- Revision 3.1 ---------------------------------------------------------------------------------
+    check("revision 3.1: the H1 rule's timing under the randomized blocks is stated (applied before any dithered result is examined)",
+          "**Timing with the randomized blocks (Revision 3.1, D116, 24 December 2026).**" in text and "**before any dithered result is examined**" in text)
+
     # ---- stale phrases -------------------------------------------------------------------------
     present = [p for p in STALE_PHRASES if p in text]
     check("no known stale statement remains", not present, f"found: {present}")
@@ -302,6 +306,7 @@ def selftest(text: str) -> int:
         ("the pinned API version changed", lambda s: s.replace("`anthropic-version: 2023-06-01`", "`anthropic-version: 2026-10-21`", 1)),
         ("batch mode removed", lambda s: s.replace("**A block is one batch**", "**Blocks are batched**", 1)),
         ("the probe promoted to Tier 1", lambda s: s.replace("**Claims.** Tier 2 only:", "**Claims.** Tier 1:", 1)),
+        ("the H1 timing note removed", lambda s: s.replace("**Timing with the randomized blocks (Revision 3.1, D116, 24 December 2026).**", "**Timing.**", 1)),
         ("a stale statement reintroduced", lambda s: s.replace("### Revision 2", "- Total condition count increased from 21 to 46–47\n\n### Revision 2", 1)),
     ]
     caught = 0

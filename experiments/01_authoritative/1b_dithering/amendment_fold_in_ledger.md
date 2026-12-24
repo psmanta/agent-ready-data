@@ -159,3 +159,8 @@ model parameter (the probe).
 by one clause; `business_decision_agent.endpoint_problems()`, a refusal in `run_collection.py`, a fingerprint field, and
 `test_batch_runner.py` Q8 (51 check groups).
 
+**Revision 3.1 (2026-12-24): D116.** H1, "Mechanics", a new paragraph on timing under the randomized blocks; a Revision History row;
+a "Revision 3.1" list in the Summary of Changes. Checker: one check and one corruption (49 checks; 42 of 42). Found after the
+first collection freeze (commit f95a96d) and before any data; the collection stage is re-frozen and the first record kept as
+`freeze_manifest_collection_r3.json`.
+
