@@ -37,6 +37,7 @@ change of that kind would be a new revision, labelled as such, with the original
 | # | Artifact | Implements (Amendment 1) | Test | Status |
 |---|---|---|---|---|
 | A1 | `extract_control_for_classifier.py` | H5, judged scope (D114): the clean control's texts are judged once for each of the three H4 fields | `test_extract_control_for_classifier.py` (7 check groups) | built 25 December |
+| A2 | `run_boundary_expansion_batch.py` | H6, boundary expansion, sent through batch mode as Collection Design requires (D117): the frozen loop's subset, rounds, 60-run cap and convergence rule, one batch per run | `test_run_boundary_expansion_batch.py` (11 check groups) | built 26 December |
 
 *Still to build, each promised by Amendment 1:* the block-cluster bootstrap (entry 16); the operating-characteristics
 script and the study-wide false-headline rate (the appendix, D59); the data-hash manifest (Data Availability); the
@@ -48,15 +49,31 @@ second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model sett
 ## 3. Steps after collection, in order (no dithered result is examined until the analysis freeze)
 
 1. **The H1 replication rule** (`h1_baseline_replication.py`), on the clean baseline's citations only, applied first as
-   Revision 3.1 (D116) requires. Its sequencing note will say that dithered decisions already exist; that is expected
-   under the randomized blocks and is disclosed here.
-2. **H8b's trigger** (`check_and_generate_h8b.py`), which applies H8a's rule mechanically and records one decision.
-3. **The judge**: the eight H4 conditions and the clean control (A1), with the frozen prompt.
-4. **The human audit's session 2**, built from the judged texts.
-5. **The analysis freeze**, then the analysis.
+   Revision 3.1 (D116) requires. **Applied 26 December 2026:** 5,000 baseline decisions, 0 excluded, 0.0% unmatched
+   citations (0 of 40,414 items). Top-5 overlap with 1a: **4 of 5** (1b's top 5: churn risk, days since last purchase,
+   NPS, days since last login, lifetime value; 1a's `support_tickets_open` is 1b's #7); bootstrap over customers: median 4,
+   95% interval [3, 4], P(overlap <= 2) = 0.0%. **The trigger did not fire:** Question A stands as designed, worded as a
+   replication under a changed instrument, and no replication condition is generated. `decision_sha256`
+   `14a21856d306925179b8e3fe06cd287528a93e994ecfdc4870549254807a549f` (`h1_replication_manifest.json`). Its sequencing note
+   ("dithered-condition decisions already exist") is expected under the randomized blocks (D116) and is disclosed here.
+2. **The baseline's stability tiers** (`aggregate_baseline.py`, 26 December 2026): **994 stable (99.4%), 5 lightly
+   boundary, 1 deeply boundary, 0 tied**. Two consequences, both handled by rules fixed before the run: H6's boundary
+   tier has 6 customers (fewer than 30, so it is pooled, and the customer-level interval will be wide; G3 sets no minimum,
+   and the result is worded by the D57 interval rule); and the operating characteristics are recomputed at these sizes
+   (the planning figure was 850 stable). With no tied customer, every reference decision is the primary five-run vote.
+3. **The boundary expansion** for the 6 boundary customers (A2, D117), at most 330 calls.
+4. **H8b's trigger** (`check_and_generate_h8b.py`), which applies H8a's rule mechanically and records one decision.
+5. **The judge**: the eight H4 conditions and the clean control (A1), with the frozen prompt.
+6. **The human audit's session 2**, built from the judged texts.
+7. **The analysis freeze**, then the analysis.
 
 ---
 
 ## 4. Decisions after the collection freeze
 
-*(none yet)*
+**D117 (owner, 26 December 2026): the boundary expansion goes through batch mode.** The frozen `run_boundary_expansion.py`
+calls the agent one request at a time, which would break Amendment 1's rule that every confirmatory call goes through batch
+mode and that modes never mix. A2 runs the same loop with one batch per run. With no tied customer, the refined runs change
+no reference decision; they feed only H6's descriptive extras, so no fresh control is added to their window (it would have
+protected tied customers' reference decisions, of which there are none). The runs are minutes apart, not nine blocks apart
+as the baseline's were, so the refined spread may understate a customer's wobble; that is disclosed with H6's extras.
