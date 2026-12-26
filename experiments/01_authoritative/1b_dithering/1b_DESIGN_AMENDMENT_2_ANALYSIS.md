@@ -39,6 +39,8 @@ change of that kind would be a new revision, labelled as such, with the original
 | A1 | `extract_control_for_classifier.py` | H5, judged scope (D114): the clean control's texts are judged once for each of the three H4 fields | `test_extract_control_for_classifier.py` (7 check groups) | built 25 December |
 | A2 | `run_boundary_expansion_batch.py` | H6, boundary expansion, sent through batch mode as Collection Design requires (D117): the frozen loop's subset, rounds, 60-run cap and convergence rule, one batch per run | `test_run_boundary_expansion_batch.py` (11 check groups) | built 26 December |
 
+| A3 | `evaluate_confidence_exposure.py` (to build) | D118: the exploratory confidence-exposure look (section 5) | planted-data tests | to build and freeze with the analysis stage |
+
 *Still to build, each promised by Amendment 1:* the block-cluster bootstrap (entry 16); the operating-characteristics
 script and the study-wide false-headline rate (the appendix, D59); the data-hash manifest (Data Availability); the
 second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model setting (Cross-Model Probe); and
@@ -77,3 +79,62 @@ mode and that modes never mix. A2 runs the same loop with one batch per run. Wit
 no reference decision; they feed only H6's descriptive extras, so no fresh control is added to their window (it would have
 protected tied customers' reference decisions, of which there are none). The runs are minutes apart, not nine blocks apart
 as the baseline's were, so the refined spread may understate a customer's wobble; that is disclosed with H6's extras.
+
+**D118 (owner, 26 December 2026; defined before any dithered result has been examined): an exploratory look at
+confidence and exposure.** The baseline left only 6 customers outside the stable stratum, so H6 cannot say much about
+customers near a decision line. Instability (does the agent flip on identical input?) and closeness to a line (is a
+customer one small nudge from the other side?) are different things for an agent this consistent. The agent's own
+confidence on the clean record is the closest measure of the second we have without looking at any dithered result. The
+look is specified in section 5. It is **Tier 3 (exploratory)**: it enters no family, changes no pre-registered test, and is
+never worded as a finding.
+
+---
+
+## 5. Exploratory analyses defined before the analysis freeze
+
+### E1. Does the agent's confidence on the clean record predict how exposed a customer is to wrong data? (D118, Tier 3)
+
+*Motivation.* In 1a, high-confidence low-priority decisions were almost absent (one decision in that corner of the
+confidence-by-priority chart): the "promised land" where an agent's decisions might go unreviewed was nearly empty once
+duplicate data was present. E1 asks the 1b version: among customers the agent decides identically every time, are the ones
+it is least sure about more exposed when the data is wrong; how does exposure vary across the confidence-by-priority grid;
+and could the agent's confidence serve as a warning that its decision has moved?
+
+*Population.* The stable stratum only (customers whose five baseline decisions agreed), so that instability cannot
+masquerade as exposure. Customers collected outside the randomized blocks (any follow-up window) are excluded.
+
+*Confidence groups, fixed from the baseline alone.* Each customer's confidence is `avg_confidence` in
+`baseline_reference.json` (the mean of the agent's self-reported confidence over the five clean runs). Customers are ranked
+by it and split into thirds of equal size (low, middle, high); ties are broken by the first eight bytes of SHA-256 of
+`adc-1b-e1-v1|<customer_id>`, so the split is deterministic and does not depend on file order. The actual confidence range
+of each third is reported. Because the groups use only clean-baseline data, they are fixed before any dithered result is
+examined.
+
+*Exposure.* For each customer, the average drift over every dithered condition in the randomized blocks (did the decision
+differ from the customer's reference decision), minus that customer's own drift in the clean re-run control: net drift, as
+in H6. Also reported per hypothesis family of conditions (H1 to H4, H7, H8a), descriptively.
+
+*Comparisons.* (1) The low third against the high third: the difference in mean net drift, with a customer-level bootstrap
+95% interval (2,000 resamples within each group, fixed seed), and the middle third alongside. (2) **The grid:** the three
+confidence thirds by the reference decision (high, medium, low priority), nine cells reported alike: the number of
+customers in each on the clean record, and each cell's mean net drift with its interval. Any cell with fewer than 30
+customers is reported with that caveat. No cell is singled out in advance; the high-confidence, low-priority cell is
+where 1a's observation sat, and the high-priority, low-confidence cell (among others) is just as open. (3) **Confidence
+and decisions moving together, in both directions.** For every stable customer in every dithered condition, two yes/no
+outcomes: the decision moved (it differs from the reference decision), and the confidence moved (the dithered confidence
+lies outside the customer's own clean baseline confidence range, the definition H5 already uses). From the resulting two-by-two,
+per confidence third and overall: *when the decision moved, how often the confidence moved too* (the share of decision
+changes a confidence monitor would have noticed), and *when the confidence moved, how often the decision moved too* (how
+often a confidence alert pointed at a changed decision). The two cells off the diagonal are reported by name: **silent
+moves** (the decision moved, the confidence did not: the "confidently wrong" pattern from 1a) and **warnings without a
+move** (the confidence moved, the decision did not). Both are measured on the same call, so this is co-occurrence, not
+cause in either direction; it is worded as such.
+
+*Wording.* "In an exploratory look, customers the agent was least sure about on the clean record [did / did not] move more
+when the data was wrong ([x] versus [y] points of net drift)." No p-values; intervals only; never "proves", "shows that
+confidence predicts", or anything about whether decisions are right. A difference here is a hypothesis for the next
+experiment, not a result of this one.
+
+*Implementation.* `evaluate_confidence_exposure.py` (A3), with planted-data tests, built and frozen with the analysis stage
+before any dithered result is examined.
+
