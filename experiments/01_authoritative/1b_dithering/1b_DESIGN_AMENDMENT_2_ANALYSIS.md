@@ -63,8 +63,15 @@ second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model sett
    tier has 6 customers (fewer than 30, so it is pooled, and the customer-level interval will be wide; G3 sets no minimum,
    and the result is worded by the D57 interval rule); and the operating characteristics are recomputed at these sizes
    (the planning figure was 850 stable). With no tied customer, every reference decision is the primary five-run vote.
-3. **The boundary expansion** for the 6 boundary customers (A2, D117), at most 330 calls.
-4. **H8b's trigger** (`check_and_generate_h8b.py`), which applies H8a's rule mechanically and records one decision.
+3. **The boundary expansion** for the 6 boundary customers (A2, D117), at most 330 calls. **Run 26 December 2026:** all 6
+   converged within the precision bar (the last two at n = 45, below the 60-run cap); every batch succeeded. No reference
+   decision changes (there are no tied customers); the refined data feeds only H6's descriptive extras.
+4. **The reference decisions** (`finalize_ground_truth`, 26 December 2026): 1,000 customers, all from the primary five-run
+   vote (no tied customer, so no refined exception).
+   **H8b's trigger** (`check_and_generate_h8b.py`, 26 December 2026): **H8a's pair 2 did not fire, so H8b is not
+   generated** (`h8b_decision.json`). This is the one pre-registered exception to "no dithered result before the analysis
+   freeze": it discloses one bit of H8a's outcome (pair 2 was not super-additive under the rule), and nothing else was
+   printed or read. The H8b follow-up block is not needed.
 5. **The judge**: the eight H4 conditions and the clean control (A1), with the frozen prompt.
 6. **The human audit's session 2**, built from the judged texts.
 7. **The analysis freeze**, then the analysis.
