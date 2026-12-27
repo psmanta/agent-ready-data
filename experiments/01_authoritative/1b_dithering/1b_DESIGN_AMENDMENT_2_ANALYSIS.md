@@ -19,7 +19,7 @@ change of that kind would be a new revision, labelled as such, with the original
 |---|---|
 | Generation | 24 December 2026, one invocation: `generate_dithered_data.py --n 1000 --seed 20261016`; 55 conditions and the clean re-run control, all passing the validity check; `generation_manifest.json` records the run (seed explicit) and hashes 118 files |
 | Pilot disjointness | `check_pilot_disjoint.py`, the same day: 12 of 12 checks passed (seed, integrity, provenance, no customer shared with the seed-777 or seed-42 pilots) |
-| Pilot data | moved aside before generation, not deleted (`experiments_output_pilot/`, `classifier_output_pilot/`), so the confirmatory run started in an empty folder |
+| Pilot data | moved aside before generation, not deleted (`experiments_output_pilot/`, `classifier_output_pilot/`; the three pilot judge input files to `classifier_input_pilot/` on 26 December, before the confirmatory judge inputs were written), so the confirmatory run started in an empty folder |
 | Plan | `plan_collection.py`, seed 20261015: 61,000 tasks in 48 blocks of 1,270 to 1,272; each customer's five baseline runs nine blocks apart |
 | Block 1 | 24 December, 20:16 UTC, run alone as a live check: 1,272 of 1,272 valid |
 | Blocks 2 to 6 | 24 December, 20:38 to 20:53 UTC |
@@ -39,6 +39,7 @@ change of that kind would be a new revision, labelled as such, with the original
 | A1 | `extract_control_for_classifier.py` | H5, judged scope (D114): the clean control's texts are judged once for each of the three H4 fields | `test_extract_control_for_classifier.py` (7 check groups) | built 25 December |
 | A2 | `run_boundary_expansion_batch.py` | H6, boundary expansion, sent through batch mode as Collection Design requires (D117): the frozen loop's subset, rounds, 60-run cap and convergence rule, one batch per run | `test_run_boundary_expansion_batch.py` (11 check groups) | built 26 December |
 
+| A4 | `judge_batch.py` | H5, the blind judge, run with the frozen prompt, parser, model and settings (D119), one batch per condition | `test_judge_batch.py` (14 check groups, including request equality with the frozen `classify_record()`) | built 26 December |
 | A3 | `evaluate_confidence_exposure.py` (to build) | D118: the exploratory confidence-exposure look (section 5) | planted-data tests | to build and freeze with the analysis stage |
 
 *Still to build, each promised by Amendment 1:* the block-cluster bootstrap (entry 16); the operating-characteristics
@@ -144,4 +145,13 @@ experiment, not a result of this one.
 
 *Implementation.* `evaluate_confidence_exposure.py` (A3), with planted-data tests, built and frozen with the analysis stage
 before any dithered result is examined.
+
+**D119 (owner, 26 December 2026): the judge runs through batch mode.** The frozen judge script sends one request at a
+time and rewrites its output from scratch if interrupted; about 11,000 judgments would cost about $23 and take many
+hours. A4 sends the same requests (checked equal to the frozen script's) one batch per condition, at half price, resumably,
+and parses every response with the frozen parser. Amendment 1's batch rule covers the agent's calls, not the judge's, so
+this is a cost and reliability choice, not a protocol requirement. **Disclosed (the owner's point):** strictly, nothing
+shows that the judge labels a text identically in batch and in standard mode; this study does not test that. The judge was
+developed on the pilot in standard mode; every confirmatory judgment is sent in batch mode, so the confirmatory labels are
+internally consistent, and any mode difference is a stated limit beside the agent's own batch-versus-standard limit.
 
