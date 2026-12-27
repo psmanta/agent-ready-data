@@ -73,7 +73,10 @@ second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model sett
    generated** (`h8b_decision.json`). This is the one pre-registered exception to "no dithered result before the analysis
    freeze": it discloses one bit of H8a's outcome (pair 2 was not super-additive under the rule), and nothing else was
    printed or read. The H8b follow-up block is not needed.
-5. **The judge**: the eight H4 conditions and the clean control (A1), with the frozen prompt.
+5. **The judge** (A4, `judge_batch.py`, 27 December 2026): the eight H4 conditions (7,998 texts; two churn-risk conditions
+   have 999 rather than 1,000 because one customer's value could not be altered) and the clean control under the three H4
+   fields (3,000 texts, A1): **10,998 judgments, 0 API failures, 1 parse failure** (kept with its error, as the frozen
+   script does), prompt v3-be665399de, $6.84 at batch price. Only counts were printed; no label has been read.
 6. **The human audit's session 2**, built from the judged texts.
 7. **The analysis freeze**, then the analysis.
 
