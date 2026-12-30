@@ -38,13 +38,13 @@ change of that kind would be a new revision, labelled as such, with the original
 |---|---|---|---|---|
 | A1 | `extract_control_for_classifier.py` | H5, judged scope (D114): the clean control's texts are judged once for each of the three H4 fields | `test_extract_control_for_classifier.py` (7 check groups) | built 25 December |
 | A2 | `run_boundary_expansion_batch.py` | H6, boundary expansion, sent through batch mode as Collection Design requires (D117): the frozen loop's subset, rounds, 60-run cap and convergence rule, one batch per run | `test_run_boundary_expansion_batch.py` (11 check groups) | built 26 December |
-
 | A4 | `judge_batch.py` | H5, the blind judge, run with the frozen prompt, parser, model and settings (D119), one batch per condition | `test_judge_batch.py` (14 check groups, including request equality with the frozen `classify_record()`) | built 26 December |
+| A5 | `gemini_judge.py` | H5, the second judge (D71): the frozen judge prompt on `gemini-3.8-flash`, temperature 0, thinking `low`, the reported model version recorded per response. Version 1 is the pilot cost check on 30 seed-777 pilot texts (never confirmatory), one request at a time; the confirmatory run, in one batch window, is added after it. Settings not fixed by D71 and chosen here: `maxOutputTokens` 2048 (Gemini counts its thinking as output, so the Haiku judge's 400 could cut answers short). Requests that time out or are refused as overloaded are retried with backoff; each result is saved as it arrives, and a rerun resumes | `test_gemini_judge.py` (18 check groups) | pilot mode built 28 December; pilot run 29 December (below) |
 | A3 | `evaluate_confidence_exposure.py` (to build) | D118: the exploratory confidence-exposure look (section 5) | planted-data tests | to build and freeze with the analysis stage |
 
 *Still to build, each promised by Amendment 1:* the block-cluster bootstrap (entry 16); the operating-characteristics
 script and the study-wide false-headline rate (the appendix, D59); the data-hash manifest (Data Availability); the
-second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model setting (Cross-Model Probe); and
+second judge's confirmatory batch mode (A5); the cross-model probe's model setting (Cross-Model Probe); and
 `freeze_analysis.py`, which writes the analysis-stage freeze from the frozen tool's code plus the artifacts listed here.
 
 ---
@@ -77,6 +77,12 @@ second-judge client (H5, `gemini-3.8-flash`); the cross-model probe's model sett
    have 999 rather than 1,000 because one customer's value could not be altered) and the clean control under the three H4
    fields (3,000 texts, A1): **10,998 judgments, 0 API failures, 1 parse failure** (kept with its error, as the frozen
    script does), prompt v3-be665399de, $6.84 at batch price. Only counts were printed; no label has been read.
+   **The second judge's pilot cost check** (A5, `gemini_judge.py --pilot`): two attempts on 28 December on Google's free
+   tier failed (timeouts and "model overloaded" refusals), so the pilot ran on the paid tier on **29 December 2026**:
+   **30 of 30 pilot texts (seed 777, never confirmatory) answered, 0 errors**, every response reporting model version
+   `gemini-3.8-flash` (the fallback was not needed). About 740 input and 140 output tokens per text (56 of them thinking;
+   the largest output was 620 tokens, well under the 2048 cap). Projected for the 10,998 confirmatory texts: about **$11.89**
+   at batch price, $23.77 standard. No label was printed (`experiments_output/gemini_pilot/pilot_summary.json`).
 6. **The human audit's session 2**, built from the judged texts.
 7. **The analysis freeze**, then the analysis.
 
