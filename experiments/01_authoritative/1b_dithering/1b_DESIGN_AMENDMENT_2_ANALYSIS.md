@@ -39,12 +39,11 @@ change of that kind would be a new revision, labelled as such, with the original
 | A1 | `extract_control_for_classifier.py` | H5, judged scope (D114): the clean control's texts are judged once for each of the three H4 fields | `test_extract_control_for_classifier.py` (7 check groups) | built 25 December |
 | A2 | `run_boundary_expansion_batch.py` | H6, boundary expansion, sent through batch mode as Collection Design requires (D117): the frozen loop's subset, rounds, 60-run cap and convergence rule, one batch per run | `test_run_boundary_expansion_batch.py` (11 check groups) | built 26 December |
 | A4 | `judge_batch.py` | H5, the blind judge, run with the frozen prompt, parser, model and settings (D119), one batch per condition | `test_judge_batch.py` (14 check groups, including request equality with the frozen `classify_record()`) | built 26 December |
-| A5 | `gemini_judge.py` | H5, the second judge (D71): the frozen judge prompt on `gemini-3.8-flash`, temperature 0, thinking `low`, the reported model version recorded per response. Version 1 is the pilot cost check on 30 seed-777 pilot texts (never confirmatory), one request at a time; the confirmatory run, in one batch window, is added after it. Settings not fixed by D71 and chosen here: `maxOutputTokens` 2048 (Gemini counts its thinking as output, so the Haiku judge's 400 could cut answers short). Requests that time out or are refused as overloaded are retried with backoff; each result is saved as it arrives, and a rerun resumes | `test_gemini_judge.py` (18 check groups) | pilot mode built 28 December; pilot run 29 December (below) |
+| A5 | `gemini_judge.py` | H5, the second judge (D71): the frozen judge prompt on `gemini-3.8-flash`, temperature 0, thinking `low`, the reported model version recorded per response. `--pilot` is the cost check on 30 seed-777 pilot texts (never confirmatory), one request at a time. `--confirmatory` is the real run (D120): every judged text through the paid Batch API, uploaded as JSONL files and run as jobs one after another, each job's raw response file archived unchanged, every answer parsed by the frozen parser, failed requests or jobs resent up to two more rounds, resumable without paying twice; output `classifier_output_gemini/` (kept out of the public repo until the debrief, like the other label files), labels sealed. Settings not fixed by D71 and chosen here: `maxOutputTokens` 2048 (Gemini counts its thinking as output, so the Haiku judge's 400 could cut answers short) | `test_gemini_judge.py` (42 checks, against a fake Google: queue limit, resume, interrupted creation, expiry, served-model change) | pilot mode built 28 December, run 29 December (below); batch mode built 29 December |
 | A3 | `evaluate_confidence_exposure.py` (to build) | D118: the exploratory confidence-exposure look (section 5) | planted-data tests | to build and freeze with the analysis stage |
 
 *Still to build, each promised by Amendment 1:* the block-cluster bootstrap (entry 16); the operating-characteristics
-script and the study-wide false-headline rate (the appendix, D59); the data-hash manifest (Data Availability); the
-second judge's confirmatory batch mode (A5); the cross-model probe's model setting (Cross-Model Probe); and
+script and the study-wide false-headline rate (the appendix, D59); the data-hash manifest (Data Availability); the cross-model probe's model setting (Cross-Model Probe); and
 `freeze_analysis.py`, which writes the analysis-stage freeze from the frozen tool's code plus the artifacts listed here.
 
 ---
@@ -163,4 +162,14 @@ this is a cost and reliability choice, not a protocol requirement. **Disclosed (
 shows that the judge labels a text identically in batch and in standard mode; this study does not test that. The judge was
 developed on the pilot in standard mode; every confirmatory judgment is sent in batch mode, so the confirmatory labels are
 internally consistent, and any mode difference is a stated limit beside the agent's own batch-versus-standard limit.
+
+**D120 (29 December 2026; before the second judge's run): the second judge's single window is a run of consecutive batch
+jobs.** D71 fixes one run, in a single window, on the paid Batch API. Google limits how many tokens a project may have
+queued for one model at a time: on Tier 1, 3 million for `gemini-3.8-flash` (Google's rate-limits page, checked 29 December
+2026). The run is about 8 to 9 million input tokens, so on Tier 1 it goes as about four jobs, each planned to at most 80% of
+the limit, sent one after another in one sitting, with nothing else changed between them; a Tier 2 project (400 million)
+can send it as one job, with the same requests. The job boundaries, times and states are recorded in
+`gemini_run_summary.json`. Every request is identical whichever way it is split, so the split is an operational detail,
+not a design change; it is disclosed with the run. Google lists batch prices for this model at half of standard, doubling on
+1 January 2027; the run's cost is reported from Google's bill.
 
