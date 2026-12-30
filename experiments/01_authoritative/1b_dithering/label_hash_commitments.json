@@ -1,0 +1,197 @@
+{
+  "purpose": "Dated commitment to private label files (D121): their hashes are published; the files stay private until the debrief.",
+  "computed_utc": "2026-12-30T08:34:16Z",
+  "aggregate_rule": "sha256 of the lines '<sha256>  <path>\\n', one per file, in the order listed",
+  "sets": {
+    "judge_labels": {
+      "aggregate_sha256": "54bb6fc676794c16426152085c7242dbb7561ca9805d547ba6a5f9ed72b896ce",
+      "files": [
+        {
+          "file": "classifier_output/_batch_state/h0_clean_rerun_1.batches.json",
+          "bytes": 1617176,
+          "sha256": "14048abe316aae6002119c220985c54554074c3efab89e55b5d12c76cf0c78e2"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_churn_risk_score_implausible.batches.json",
+          "bytes": 570847,
+          "sha256": "90fea2094e9c34abb79b0cd539be91f75db01d071cf7701f43d508d7f423da81"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_churn_risk_score_implausible_isolated.batches.json",
+          "bytes": 574182,
+          "sha256": "81b2ecd397221f98afaa20816e73631fdccce8c8a8c27539d3732943765e17b2"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_churn_risk_score_plausible.batches.json",
+          "bytes": 589724,
+          "sha256": "fb6f867e31baee442b689a7dfa3277539c55a07db698b8aab73e9a97fc227168"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_churn_risk_score_plausible_isolated.batches.json",
+          "bytes": 589657,
+          "sha256": "f0c5c1e1f24d693389082e80f178c1aaac21e554ba018c8bf1f1b967bb411c31"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_tenure_months_implausible.batches.json",
+          "bytes": 529313,
+          "sha256": "de7e991c8489334efee7c02bad7bb6ca311d7c0fddf7b84ed78fe28d5676815c"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_tenure_months_plausible.batches.json",
+          "bytes": 533684,
+          "sha256": "03d80c5b2e6219c47ab59a1e595ec069224cf0612585268c4a964bb95b95b835"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_total_spend_implausible.batches.json",
+          "bytes": 537784,
+          "sha256": "9b4d81bd80f59d3e76d3e3c2e875c08d534d6113c8fb70eb44a457c26186ace8"
+        },
+        {
+          "file": "classifier_output/_batch_state/h4_total_spend_plausible.batches.json",
+          "bytes": 517339,
+          "sha256": "977a8f9e931150ba03161e98269e00e62fea4510500e7e68b988c2958ca46460"
+        },
+        {
+          "file": "classifier_output/h0_clean_rerun_1.jsonl",
+          "bytes": 1581037,
+          "sha256": "437ab9bb5ec0a13a773c565999e9da544f275bd27e6cfaac0aab35873c560b52"
+        },
+        {
+          "file": "classifier_output/h4_churn_risk_score_implausible.jsonl",
+          "bytes": 558730,
+          "sha256": "2bb9da21f1e98da3677d7847021eeca43aac485f7b3de1399a18e081ba9d67d8"
+        },
+        {
+          "file": "classifier_output/h4_churn_risk_score_implausible_isolated.jsonl",
+          "bytes": 562066,
+          "sha256": "e90dae7ced291c0d49f67ef5558450f84a09ad47f1c6b020d2c15e01162380f1"
+        },
+        {
+          "file": "classifier_output/h4_churn_risk_score_plausible.jsonl",
+          "bytes": 577596,
+          "sha256": "80f8359d6eb2f7e64184bc0f30ace9dd62c16ca73eab8b219f10c8a7b33287f4"
+        },
+        {
+          "file": "classifier_output/h4_churn_risk_score_plausible_isolated.jsonl",
+          "bytes": 577518,
+          "sha256": "76e724e5dfb490542fc547a165dfa462e4677a1ab8fc85320ff79acf62f54f9f"
+        },
+        {
+          "file": "classifier_output/h4_tenure_months_implausible.jsonl",
+          "bytes": 517174,
+          "sha256": "1f8a61d1d6d17617c829abe69a2fb3abe5756452e09fb15f62086e5746849c63"
+        },
+        {
+          "file": "classifier_output/h4_tenure_months_plausible.jsonl",
+          "bytes": 521554,
+          "sha256": "ee2e08fd647cd8fb00904860d77621900840be99849f512b286df716332fb196"
+        },
+        {
+          "file": "classifier_output/h4_total_spend_implausible.jsonl",
+          "bytes": 525654,
+          "sha256": "ee96fdeb08ead3d664c161cb7d2d6274b03a6d6d7ba25a2d16436ff423c17189"
+        },
+        {
+          "file": "classifier_output/h4_total_spend_plausible.jsonl",
+          "bytes": 505210,
+          "sha256": "49280805773c5217bb990fdf920a1e968dde9d4c71dbb349ce869d18d419d4ad"
+        },
+        {
+          "file": "classifier_output_gemini/_raw/job0_responses.jsonl",
+          "bytes": 3703488,
+          "sha256": "44c7664cb57afbb914eeb09364e337fc292fa17a98170234084845289cf76e54"
+        },
+        {
+          "file": "classifier_output_gemini/_raw/job1_responses.jsonl",
+          "bytes": 4047440,
+          "sha256": "34a2514b3c33845fb0e62c6690fa935455bf9d99eb83085107f25bc393430abd"
+        },
+        {
+          "file": "classifier_output_gemini/_raw/job2_responses.jsonl",
+          "bytes": 3745643,
+          "sha256": "6de9c472425b26bc8bc82b31d2f759faa8edb605839e76097cecdbe241d16fa9"
+        },
+        {
+          "file": "classifier_output_gemini/_raw/job3_responses.jsonl",
+          "bytes": 3494837,
+          "sha256": "fb8d393d4aad94495cf0a303c20a53d4a0a6e05eb636373bc8d7f1b1dc997cc0"
+        },
+        {
+          "file": "classifier_output_gemini/_state/gemini_batches.json",
+          "bytes": 630977,
+          "sha256": "5e07f7c54f58761cbd9d5fe7c2b4222d68b7d6ca9d791e0a0436d5b434da74e8"
+        },
+        {
+          "file": "classifier_output_gemini/_state/job0_requests.jsonl",
+          "bytes": 10652651,
+          "sha256": "82196409ac45f204943f1b6990d1ebc3d7c602224cddb1fc727a16fada11d7d0"
+        },
+        {
+          "file": "classifier_output_gemini/_state/job1_requests.jsonl",
+          "bytes": 10702666,
+          "sha256": "a6f0bdb6e528071839694f1af180410ded6696af3e6c7908a39e01bcd44cfb0f"
+        },
+        {
+          "file": "classifier_output_gemini/_state/job2_requests.jsonl",
+          "bytes": 10696057,
+          "sha256": "32f2545cf59f66d426d5e5fdb794887c17adc28708482edcb600933aaf53d17b"
+        },
+        {
+          "file": "classifier_output_gemini/_state/job3_requests.jsonl",
+          "bytes": 9366041,
+          "sha256": "4595ce3a1b74cfee624c656c684a52cd9e1466bb6e19e2b1a7e3630820ee783b"
+        },
+        {
+          "file": "classifier_output_gemini/gemini_run_summary.json",
+          "bytes": 1928,
+          "sha256": "894359041f5fb90c8acbc34a815767b7ec483984f83ec19574a969b972fb9c9d"
+        },
+        {
+          "file": "classifier_output_gemini/h0_clean_rerun_1.jsonl",
+          "bytes": 2135443,
+          "sha256": "d40cf4544c546074d1d50583d665d0ad6a9ab80c7ef3dbaa3f17dcfdb6ab7e6d"
+        },
+        {
+          "file": "classifier_output_gemini/h4_churn_risk_score_implausible.jsonl",
+          "bytes": 747793,
+          "sha256": "24742a1cb6ccc5bba12c9867b1bc521dfe977a86744d699addb5d2910b90f92b"
+        },
+        {
+          "file": "classifier_output_gemini/h4_churn_risk_score_implausible_isolated.jsonl",
+          "bytes": 745283,
+          "sha256": "fca14ee7d46ef0fd9078b4de9e4d5ab25895870505d5d6eccff8bd1f01767ff7"
+        },
+        {
+          "file": "classifier_output_gemini/h4_churn_risk_score_plausible.jsonl",
+          "bytes": 740523,
+          "sha256": "19ae68aa22ab737085bb03a6804600e8641b711ed87a141b9f62b7ee6a89380a"
+        },
+        {
+          "file": "classifier_output_gemini/h4_churn_risk_score_plausible_isolated.jsonl",
+          "bytes": 738974,
+          "sha256": "88f31a71ac9dafe8b41f62ce7f34cc4f301347d9b1edf447c40874a1fa7708c9"
+        },
+        {
+          "file": "classifier_output_gemini/h4_tenure_months_implausible.jsonl",
+          "bytes": 683562,
+          "sha256": "a971cac5dc798149c07378bba53505ed350b411060a79e44af61785c75a8451b"
+        },
+        {
+          "file": "classifier_output_gemini/h4_tenure_months_plausible.jsonl",
+          "bytes": 686371,
+          "sha256": "7c90a29bc3cf4150c6b06e873b576f965deb114777984435c63aaa79842be5d5"
+        },
+        {
+          "file": "classifier_output_gemini/h4_total_spend_implausible.jsonl",
+          "bytes": 723802,
+          "sha256": "be9a30e5f5181845b04dc5d6386403bbde00d9446d359135f8d11c59dae20d36"
+        },
+        {
+          "file": "classifier_output_gemini/h4_total_spend_plausible.jsonl",
+          "bytes": 708517,
+          "sha256": "93cc0c7fe7e327c0c5e5b80044d40194725fc1aa74c4dc2ebdc1cb3460415bd8"
+        }
+      ]
+    }
+  }
+}
